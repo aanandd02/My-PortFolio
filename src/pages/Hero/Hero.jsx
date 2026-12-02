@@ -19,7 +19,6 @@ import {
 import { FlipWords } from "@/components/ui/flip-words";
 import { PROFILE } from "@/data/portfolioData";
 import { getPublicResumeUrl, resolvePublicResumeUrl } from "@/lib/resume";
-import { playHoverSound } from "@/lib/sounds";
 
 const HeroPipeline3D = lazy(() => import("@/components/three/HeroPipeline3D"));
 
@@ -141,7 +140,6 @@ export default function Hero() {
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onMouseEnter={playHoverSound}
                 className="group inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-600 to-emerald-600 dark:from-cyan-400 dark:via-teal-400 dark:to-emerald-400 text-white dark:text-[#04070f] font-bold text-xs sm:text-sm tracking-wide shadow-[0_8px_24px_rgba(37,99,235,0.22)] dark:shadow-[0_8px_24px_rgba(34,211,238,0.25)] transition-shadow"
               >
                 <FileText className="w-4 h-4" />
@@ -154,7 +152,6 @@ export default function Hero() {
                 whileTap={{ scale: 0.98 }}
                 href={resumeUrl}
                 download="Anand_Shukla_Resume.pdf"
-                onMouseEnter={playHoverSound}
                 title="Download Resume PDF"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-blue-700 dark:text-cyan-200 hover:border-blue-400 dark:hover:border-cyan-400/60 text-xs sm:text-sm font-semibold transition-colors"
               >
@@ -168,7 +165,6 @@ export default function Hero() {
                 href={PROFILE.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                onMouseEnter={playHoverSound}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-300 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Linkedin className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
@@ -181,7 +177,6 @@ export default function Hero() {
                 href={PROFILE.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                onMouseEnter={playHoverSound}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Github className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -194,7 +189,6 @@ export default function Hero() {
                 href={PROFILE.links.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
-                onMouseEnter={playHoverSound}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel border-amber-500/30 text-amber-700 dark:text-amber-200 hover:border-amber-500/60 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Trophy className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
@@ -206,7 +200,6 @@ export default function Hero() {
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => window.dispatchEvent(new CustomEvent("open-anand-ai"))}
-                onMouseEnter={playHoverSound}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-500/10 dark:bg-cyan-500/15 border border-blue-500/30 dark:border-cyan-400/35 text-blue-700 dark:text-cyan-200 hover:bg-blue-500/20 dark:hover:bg-cyan-500/25 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Sparkles className="w-3.5 h-3.5" />

@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { PROFILE } from "@/data/portfolioData";
-import { playHoverSound } from "@/lib/sounds";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -163,7 +162,6 @@ export default function Contact() {
                   href={c.link}
                   target={c.link.startsWith("http") ? "_blank" : undefined}
                   rel={c.link.startsWith("http") ? "noopener noreferrer" : undefined}
-                  onMouseEnter={playHoverSound}
                   className="block"
                 >
                   <SpotlightCard className="p-3.5" enableTilt={false}>

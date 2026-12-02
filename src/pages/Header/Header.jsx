@@ -17,7 +17,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getPublicResumeUrl, resolvePublicResumeUrl } from "@/lib/resume";
-import { playHoverSound } from "@/lib/sounds";
 import { useThemeMode } from "@/context/ThemeContext";
 
 const NAV_LINKS = [
@@ -206,7 +205,6 @@ export default function Header() {
                   <a
                     key={id}
                     href={href}
-                    onMouseEnter={playHoverSound}
                     onClick={(e) => handleNavClick(e, id, href)}
                     className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold transition-colors duration-200 ${
                       isActive
@@ -232,7 +230,6 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("open-anand-ai"))}
-                onMouseEnter={playHoverSound}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-blue-200 dark:border-cyan-400/30 bg-blue-50/90 dark:bg-cyan-500/10 text-blue-700 dark:text-cyan-200 hover:bg-blue-100 dark:hover:bg-cyan-500/20 text-xs font-semibold transition-colors"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -243,7 +240,6 @@ export default function Header() {
                 type="button"
                 onClick={cycleMode}
                 title={themeTitle}
-                onMouseEnter={playHoverSound}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-cyan-400/40 text-xs font-mono transition-colors"
               >
                 {isDark ? (
@@ -259,7 +255,6 @@ export default function Header() {
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onMouseEnter={playHoverSound}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-cyan-400 dark:to-emerald-400 text-white dark:text-[#04070f] font-bold text-xs tracking-wide hover:brightness-110 transition-all shadow-sm"
               >
                 <FileText className="w-3.5 h-3.5" />

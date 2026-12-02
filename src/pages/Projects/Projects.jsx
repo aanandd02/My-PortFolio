@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { FLAGSHIP_PROJECTS, ARCHIVE_PROJECTS } from "@/data/portfolioData";
-import { playHoverSound } from "@/lib/sounds";
 
 const Pipeline3DShowcase = lazy(() => import("@/components/three/Pipeline3DShowcase"));
 
@@ -206,7 +205,6 @@ export default function Projects() {
                               href={project.githubLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              onMouseEnter={playHoverSound}
                               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-300 transition-colors"
                             >
                               <Github className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
@@ -218,7 +216,6 @@ export default function Projects() {
                               href={project.liveLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              onMouseEnter={playHoverSound}
                               className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200 transition-colors"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -332,7 +329,6 @@ function FlagshipProjectCard({ project, index }) {
               href={project.githubLink}
               target="_blank"
               rel="noopener noreferrer"
-              onMouseEnter={playHoverSound}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-cyan-300 hover:text-blue-600 dark:hover:text-cyan-200 transition-colors"
             >
               <Github className="w-3.5 h-3.5" />

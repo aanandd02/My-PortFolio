@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { getPublicResumeUrl, resolvePublicResumeUrl } from "@/lib/resume";
 import { fetchPortfolioAssistantReply, getFallbackReply } from "@/lib/portfolioAssistant";
-import { playOpenSound, playCloseSound, playHoverSound } from "@/lib/sounds";
 
 const STARTER_QUESTIONS = [
   "Summarize Anand's Data Engineering experience",
@@ -130,13 +129,11 @@ export default function PortfolioChatbot() {
   const hasGroqKey = Boolean(import.meta.env.VITE_GROQ_API_KEY);
 
   const openChat = () => {
-    playOpenSound();
     setIsOpen(true);
     window.setTimeout(() => inputRef.current?.focus(), 180);
   };
 
   const closeChat = () => {
-    playCloseSound();
     setIsOpen(false);
   };
 
@@ -272,7 +269,6 @@ export default function PortfolioChatbot() {
             exit={{ opacity: 0, y: 18, scale: 0.92 }}
             whileHover={{ y: -3, scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            onMouseEnter={playHoverSound}
             onClick={toggleChat}
             className="fixed z-[90] bottom-5 right-5 sm:bottom-6 sm:right-6 group rounded-full p-[1.5px] bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 dark:from-cyan-400 dark:via-blue-500 dark:to-emerald-400 shadow-[0_12px_36px_rgba(37,99,235,0.28)] dark:shadow-[0_12px_36px_rgba(34,211,238,0.28)]"
           >
@@ -335,7 +331,6 @@ export default function PortfolioChatbot() {
                 <button
                   type="button"
                   onClick={resetChat}
-                  onMouseEnter={playHoverSound}
                   className="flex h-8 w-8 items-center justify-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-cyan-300 transition-colors"
                   title="Reset Chat"
                 >
@@ -344,7 +339,6 @@ export default function PortfolioChatbot() {
                 <button
                   type="button"
                   onClick={closeChat}
-                  onMouseEnter={playHoverSound}
                   className="flex h-8 w-8 items-center justify-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
                   title="Close Chat (Esc)"
                 >

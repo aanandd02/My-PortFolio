@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import { Trophy, ServerCog, ArrowUpRight } from "lucide-react";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { ACHIEVEMENTS_DATA } from "@/data/portfolioData";
-import { playHoverSound } from "@/lib/sounds";
 
 export default function AchievementsSection() {
   return (
@@ -73,7 +72,6 @@ export default function AchievementsSection() {
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onMouseEnter={playHoverSound}
                       className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors ${
                         isGold
                           ? "text-amber-700 dark:text-amber-300 hover:text-amber-600 dark:hover:text-amber-200"
