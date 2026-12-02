@@ -244,17 +244,45 @@ export async function fetchPortfolioAssistantReply({ question, messages = [], re
     return OUT_OF_SCOPE_REPLY;
   }
 
+  const proxyUrl = (import.meta.env.VITE_GROQ_PROXY_URL || "").trim();
   const apiKey = import.meta.env.VITE_GROQ_API_KEY;
   const model = import.meta.env.VITE_GROQ_MODEL || "llama-3.3-70b-versatile";
-
-  if (!apiKey) {
-    return getFallbackReply(question, resumeUrl);
-  }
 
   const recentMessages = messages.slice(-6).map((message) => ({
     role: message.role === "bot" ? "assistant" : "user",
     content: message.text,
   }));
+
+  const payloadMessages = [
+    {
+      role: "system",
+      content: `${portfolioContext}\nResume URL: ${resumeUrl || "Not currently set."}`,
+    },
+    ...recentMessages,
+    {
+      role: "user",
+      content: question,
+    },
+  ];
+
+  // Prefer secure server-side proxy when configured (keeps Groq key hidden from client bundle)
+  if (proxyUrl) {
+    const response = await fetch(proxyUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: payloadMessages }),
+    });
+    if (!response.ok) {
+      throw new Error(`Proxy request failed with status ${response.status}`);
+    }
+    const data = await response.json();
+    const text = data?.reply?.trim() || data?.choices?.[0]?.message?.content?.trim();
+    return text || getFallbackReply(question, resumeUrl);
+  }
+
+  if (!apiKey) {
+    return getFallbackReply(question, resumeUrl);
+  }
 
   const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
@@ -266,17 +294,7 @@ export async function fetchPortfolioAssistantReply({ question, messages = [], re
       model,
       temperature: 0.3,
       max_tokens: 650,
-      messages: [
-        {
-          role: "system",
-          content: `${portfolioContext}\nResume URL: ${resumeUrl || "Not currently set."}`,
-        },
-        ...recentMessages,
-        {
-          role: "user",
-          content: question,
-        },
-      ],
+      messages: payloadMessages,
     }),
   });
 

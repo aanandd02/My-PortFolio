@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import Lenis from "lenis";
 import "./assets/css/index.css";
 import { ThemeProvider } from "./context/ThemeContext";
+import { ToastProvider } from "./context/ToastContext";
 import Header from "./pages/Header/Header";
 import Hero from "./pages/Hero/Hero";
 import About from "./pages/About/About";
@@ -48,78 +49,79 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <div className="min-h-screen text-slate-900 dark:text-slate-100 relative transition-colors duration-300">
-        {/* Subtle architectural grid, ambient 3D particles & interactive cursor glow */}
-        <div className="fixed inset-0 pointer-events-none z-0 vip-grid-bg opacity-70" />
-        <AmbientCanvas />
-        <CursorGlow />
-        <GlobalMeteors />
+      <ToastProvider>
+        <div className="min-h-screen text-slate-900 dark:text-slate-100 relative transition-colors duration-300">
+          {/* Subtle architectural grid, ambient 3D particles & interactive cursor glow */}
+          <div className="fixed inset-0 pointer-events-none z-0 vip-grid-bg opacity-70" />
+          <AmbientCanvas />
+          <CursorGlow />
+          <GlobalMeteors />
 
-        <div className="relative z-20">
-          <Header />
+          <div className="relative z-20">
+            <Header />
 
-          {/* Dedicated full-screen Hero so nothing peeks from About */}
-          <div id="home">
-            <Hero />
+            <div id="home">
+              <Hero />
+            </div>
+
+            <SectionDivider />
+
+            <div id="about" className="scroll-mt-20 cv-auto">
+              <About />
+            </div>
+
+            <SectionDivider />
+
+            <div id="skills" className="scroll-mt-20 cv-auto">
+              <Suspense fallback={<SectionFallback label="Loading skills stack..." />}>
+                <Skills />
+              </Suspense>
+            </div>
+
+            <SectionDivider />
+
+            <div id="experience" className="scroll-mt-20 cv-auto">
+              <Suspense fallback={<SectionFallback label="Loading career timeline..." />}>
+                <Experience />
+              </Suspense>
+            </div>
+
+            <SectionDivider />
+
+            <div id="education" className="scroll-mt-20 cv-auto">
+              <Suspense fallback={<SectionFallback label="Loading education..." />}>
+                <Education />
+              </Suspense>
+            </div>
+
+            <SectionDivider />
+
+            <div id="projects" className="scroll-mt-20 cv-auto">
+              <Suspense fallback={<SectionFallback label="Loading projects..." />}>
+                <Projects />
+              </Suspense>
+            </div>
+
+            <SectionDivider />
+
+            <div id="achievements" className="scroll-mt-20 cv-auto">
+              <Suspense fallback={<SectionFallback label="Loading achievements..." />}>
+                <Achievements />
+              </Suspense>
+            </div>
+
+            <SectionDivider />
+
+            <div id="contact" className="scroll-mt-20 cv-auto">
+              <Suspense fallback={<SectionFallback label="Loading contact..." />}>
+                <Contact />
+              </Suspense>
+            </div>
           </div>
 
-          <SectionDivider />
-
-          <div id="about" className="scroll-mt-20 cv-auto">
-            <About />
-          </div>
-
-          <SectionDivider />
-
-          <div id="skills" className="scroll-mt-20 cv-auto">
-            <Suspense fallback={<SectionFallback label="Loading skills stack..." />}>
-              <Skills />
-            </Suspense>
-          </div>
-
-          <SectionDivider />
-
-          <div id="experience" className="scroll-mt-20 cv-auto">
-            <Suspense fallback={<SectionFallback label="Loading career timeline..." />}>
-              <Experience />
-            </Suspense>
-          </div>
-
-          <SectionDivider />
-
-          <div id="education" className="scroll-mt-20 cv-auto">
-            <Suspense fallback={<SectionFallback label="Loading education..." />}>
-              <Education />
-            </Suspense>
-          </div>
-
-          <SectionDivider />
-
-          <div id="projects" className="scroll-mt-20 cv-auto">
-            <Suspense fallback={<SectionFallback label="Loading projects..." />}>
-              <Projects />
-            </Suspense>
-          </div>
-
-          <SectionDivider />
-
-          <div id="achievements" className="scroll-mt-20 cv-auto">
-            <Suspense fallback={<SectionFallback label="Loading achievements..." />}>
-              <Achievements />
-            </Suspense>
-          </div>
-
-          <SectionDivider />
-
-          <div id="contact" className="scroll-mt-20 cv-auto">
-            <Suspense fallback={<SectionFallback label="Loading contact..." />}>
-              <Contact />
-            </Suspense>
-          </div>
+          <PortfolioChatbot />
         </div>
-
-        <PortfolioChatbot />
-      </div>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

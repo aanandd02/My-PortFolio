@@ -7,8 +7,8 @@ import { PROFILE } from "@/data/portfolioData";
 const PILLARS = [
   {
     icon: ShieldCheck,
-    title: "Pipeline Quality & Reconciliation",
-    desc: "Source-to-target checks, record-level SQL validation, and mismatch investigation across AWS datasets & YugabyteDB.",
+    title: "Cloud Data Pipelines & SQL",
+    desc: "End-to-end ETL workflows, schema enforcement, distributed SQL optimization, and high-integrity data delivery across AWS & YugabyteDB.",
     accent: "text-blue-600 dark:text-cyan-300 bg-blue-500/10 dark:bg-cyan-500/10 border-blue-500/25 dark:border-cyan-400/25",
   },
   {

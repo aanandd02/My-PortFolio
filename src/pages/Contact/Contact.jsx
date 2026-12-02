@@ -9,11 +9,15 @@ import {
   Github,
   Trophy,
   ArrowUpRight,
+  Copy,
+  Check,
 } from "lucide-react";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { PROFILE } from "@/data/portfolioData";
+import { useToast } from "@/context/ToastContext";
 
 export default function Contact() {
+  const { showToast } = useToast();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -23,6 +27,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
 
   const validateForm = () => {
     const temp = {};
@@ -33,6 +38,19 @@ export default function Contact() {
     if (!formData.message.trim()) temp.message = "Message is required";
     setErrors(temp);
     return Object.keys(temp).length === 0;
+  };
+
+  const handleCopy = async (e, value, label) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(label);
+      showToast(`${label} copied to clipboard!`);
+      window.setTimeout(() => setCopiedKey(null), 1800);
+    } catch {
+      showToast(`Could not copy ${label}`, "error");
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -51,14 +69,18 @@ export default function Contact() {
       });
       const data = await res.json();
       if (res.ok) {
-        setStatus("Message sent successfully! I will respond shortly.");
+        const msg = "Message sent successfully! I will respond shortly.";
+        setStatus(msg);
+        showToast("Message sent to Anand!");
         setFormData({ name: "", email: "", subject: "", message: "" });
         setErrors({});
       } else {
         setStatus(data.message || "Error sending message");
+        showToast("Error sending message", "error");
       }
     } catch {
       setStatus("Something went wrong. Please try emailing directly.");
+      showToast("Network error sending message", "error");
     } finally {
       setSubmitting(false);
     }
@@ -70,12 +92,14 @@ export default function Contact() {
       label: "Email",
       value: PROFILE.email,
       link: PROFILE.emailHref,
+      copyable: true,
     },
     {
       icon: Phone,
       label: "Phone",
       value: PROFILE.phone,
       link: PROFILE.phoneHref,
+      copyable: true,
     },
     {
       icon: MapPin,
@@ -135,6 +159,7 @@ export default function Contact() {
           >
             {contactItems.map((c) => {
               const Icon = c.icon;
+              const isCopied = copiedKey === c.label;
               const inner = (
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -150,9 +175,25 @@ export default function Contact() {
                       </p>
                     </div>
                   </div>
-                  {c.link && (
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-cyan-300 shrink-0 transition-colors" />
-                  )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {c.copyable && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleCopy(e, c.value, c.label)}
+                        title={`Copy ${c.label}`}
+                        className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-blue-600 dark:hover:text-cyan-300 transition-colors"
+                      >
+                        {isCopied ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
+                    {c.link && (
+                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-cyan-300 transition-colors" />
+                    )}
+                  </div>
                 </div>
               );
 

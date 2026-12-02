@@ -22,14 +22,15 @@ import { getPublicResumeUrl, resolvePublicResumeUrl } from "@/lib/resume";
 
 const HeroPipeline3D = lazy(() => import("@/components/three/HeroPipeline3D"));
 
-const PYTHON_CODE = `class DataEngineerProfile:
-    name = "Anand Shukla"
+const PYTHON_CODE = `class CloudDataPipeline:
+    engineer = "Anand Shukla"
     role = "Data Engineer @ KFintech"
     stack = ["Python", "SQL", "AWS", "YugabyteDB", "Qdrant"]
-    leetcode = {"badge": "Knight", "rating": 2006, "top": "2.44%"}
 
-    def validate_pipeline(self, aws_src, yb_target):
-        return self.reconcile(aws_src, yb_target, strict=True)`;
+    def run_etl(self, s3_uri: str, target_db: str):
+        df = self.extract_parquet(s3_uri)
+        clean = self.dedup_and_cast(df, keys=["tx_id"])
+        return self.upsert_batch(clean, target_db)  # 9ms p95`;
 
 const MARQUEE_ITEMS = [
   "Python",
@@ -45,7 +46,7 @@ const MARQUEE_ITEMS = [
   "Elasticsearch",
   "Redis & Celery",
   "Docker",
-  "Data Reconciliation",
+  "ETL & Data Pipelines",
 ];
 
 export default function Hero() {
@@ -237,7 +238,7 @@ export default function Hero() {
               <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#050816]/85 border border-emerald-500/30 font-mono text-[10px] text-emerald-700 dark:text-emerald-300 shadow-sm">
                   <CheckCircle2 className="w-3 h-3" />
-                  YugabyteDB ↔ AWS Verified
+                  YugabyteDB • Distributed SQL
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#050816]/85 border border-blue-500/25 dark:border-cyan-400/30 font-mono text-[10px] text-blue-700 dark:text-cyan-200 shadow-sm">
                   <Workflow className="w-3 h-3" />
@@ -259,7 +260,7 @@ export default function Hero() {
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
                   <span className="ml-2 font-mono text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
                     <Terminal className="w-3 h-3 text-blue-600 dark:text-cyan-400" />
-                    pipeline_validator.py
+                    cloud_etl_pipeline.py
                   </span>
                 </div>
                 <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1">

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Trophy, ServerCog, ArrowUpRight } from "lucide-react";
+import { Trophy, ServerCog, ArrowUpRight, Award, GitBranch } from "lucide-react";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { ACHIEVEMENTS_DATA } from "@/data/portfolioData";
 
@@ -62,9 +62,58 @@ export default function AchievementsSection() {
                     <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">
                       {item.title}
                     </h3>
-                    <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
                       {item.description}
                     </p>
+
+                    {isGold ? (
+                      <div className="rounded-xl bg-slate-100/80 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+                        <div className="flex items-center justify-between font-mono text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-semibold">
+                            <Award className="w-3.5 h-3.5" />
+                            Global Percentile (Top 2.44%)
+                          </span>
+                          <span className="text-slate-600 dark:text-slate-300">97.56%</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            whileInView={{ width: "97.56%" }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            className="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-400 to-yellow-400"
+                          />
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+                            Contest Rating: 2006
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+                            400+ DSA Solved
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-xl bg-slate-100/80 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+                        <div className="flex items-center justify-between font-mono text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 text-blue-700 dark:text-cyan-300 font-semibold">
+                            <GitBranch className="w-3.5 h-3.5" />
+                            Shipped Production Systems
+                          </span>
+                          <span className="text-slate-600 dark:text-slate-300">12 Projects</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                          {["Python & FastAPI", "AWS S3 / SQS / Lambda", "YugabyteDB / SQL", "Node.js & MongoDB"].map((tag) => (
+                            <span
+                              key={tag}
+                              className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-5 pt-3.5 border-t border-slate-200 dark:border-slate-800/80">

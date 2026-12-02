@@ -11,14 +11,17 @@ import {
   Sparkles,
   Boxes,
   Database,
+  FileSearch,
 } from "lucide-react";
 import SpotlightCard from "@/components/ui/SpotlightCard";
+import ProjectCaseStudyModal from "@/components/ProjectCaseStudyModal";
 import { FLAGSHIP_PROJECTS, ARCHIVE_PROJECTS } from "@/data/portfolioData";
 
 const Pipeline3DShowcase = lazy(() => import("@/components/three/Pipeline3DShowcase"));
 
 export default function Projects() {
   const [activeTab, setActiveTab] = useState("all");
+  const [selectedProject, setSelectedProject] = useState(null);
   const totalCount = FLAGSHIP_PROJECTS.length + ARCHIVE_PROJECTS.length;
 
   const showFlagships = activeTab === "all" || activeTab === "flagship";
@@ -104,7 +107,12 @@ export default function Projects() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               {FLAGSHIP_PROJECTS.map((project, idx) => (
-                <FlagshipProjectCard key={project.id} project={project} index={idx} />
+                <FlagshipProjectCard
+                  key={project.id}
+                  project={project}
+                  index={idx}
+                  onInspect={setSelectedProject}
+                />
               ))}
             </div>
           </div>
@@ -232,11 +240,16 @@ export default function Projects() {
           </div>
         )}
       </div>
+
+      <ProjectCaseStudyModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 }
 
-function FlagshipProjectCard({ project, index }) {
+function FlagshipProjectCard({ project, index, onInspect }) {
   const accentText =
     project.accent === "emerald"
       ? "text-emerald-600 dark:text-emerald-300"
@@ -325,16 +338,27 @@ function FlagshipProjectCard({ project, index }) {
               ))}
             </div>
 
-            <a
-              href={project.githubLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-cyan-300 hover:text-blue-600 dark:hover:text-cyan-200 transition-colors"
-            >
-              <Github className="w-3.5 h-3.5" />
-              <span>View on GitHub</span>
-              <ArrowRight className="w-3 h-3" />
-            </a>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <a
+                href={project.githubLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-cyan-300 hover:text-blue-600 dark:hover:text-cyan-200 transition-colors"
+              >
+                <Github className="w-3.5 h-3.5" />
+                <span>View on GitHub</span>
+                <ArrowRight className="w-3 h-3" />
+              </a>
+
+              <button
+                type="button"
+                onClick={() => onInspect(project)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-cyan-400/50 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+              >
+                <FileSearch className="w-3 h-3 text-blue-600 dark:text-cyan-400" />
+                <span>Case Study</span>
+              </button>
+            </div>
           </div>
         </SpotlightCard>
       </Tilt>

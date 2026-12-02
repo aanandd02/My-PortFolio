@@ -14,7 +14,7 @@ export const PROFILE = {
   roles: [
     "Data Engineer @ KFintech",
     "Python • SQL • AWS Specialist",
-    "Pipeline Validation & YugabyteDB",
+    "AWS Pipelines & YugabyteDB",
     "AI & RAG Systems Builder",
   ],
   location: "Mirzapur, Uttar Pradesh, India",
@@ -145,6 +145,15 @@ export const FLAGSHIP_PROJECTS = [
     pipelineSteps: ["S3", "SQS", "Lambda + OCR", "Vision LLM", "JSON"],
     description:
       "Invoice and business-document pipeline combining OCR and vision-language models to extract schema-validated JSON.",
+    problem:
+      "Unstructured PDFs and scanned invoices vary wildly in layout, causing brittle regex/OCR-only extractors to drop line items or misread totals. Built an async event-driven pipeline combining OpenCV preprocessing, OCR, and Vision LLM verification with confidence scoring.",
+    sampleOutput: `{
+  "document_id": "inv_2026_0984",
+  "vendor": "Acme Cloud Infrastructure",
+  "total_amount": 48250.00,
+  "confidence_score": 0.97,
+  "validation_status": "PASSED"
+}`,
     highlights: [
       "Built an invoice and business-document processing pipeline combining OCR and vision-language models to extract structured JSON data.",
       "Designed asynchronous S3, SQS and Lambda workflows with validation, confidence scoring and failure handling for document-processing tasks.",
@@ -162,6 +171,13 @@ export const FLAGSHIP_PROJECTS = [
     pipelineSteps: ["Parse", "Chunk", "Celery + Redis", "Qdrant Rerank", "Agent"],
     description:
       "PDF/DOCX ingestion and retrieval platform with hybrid search, reranking, citation-grounded answers, and PostgreSQL tools.",
+    problem:
+      "Standard vector-only RAG struggles on exact identifiers and multi-step analytical queries. Combined semantic chunking, Qdrant hybrid search + reranking, async Redis/Celery document ingestion, and a LangGraph agent equipped with PostgreSQL query tools.",
+    sampleOutput: `{
+  "answer": "Q3 reconciliation variance dropped by 42% after batch checksums [doc_14#p3].",
+  "tools_invoked": ["qdrant_hybrid_search", "postgres_sql_query"],
+  "citations": ["compliance_playbook.pdf (p.3)"]
+}`,
     highlights: [
       "Built PDF/DOCX ingestion and retrieval workflows using parsing, semantic chunking, embeddings, hybrid search, reranking and citation-grounded answers.",
       "Implemented asynchronous ingestion with Redis and Celery, plus a multi-tool agent supporting knowledge retrieval and PostgreSQL tools.",
@@ -179,6 +195,13 @@ export const FLAGSHIP_PROJECTS = [
     pipelineSteps: ["Repo", "Tree-sitter AST", "Qdrant", "Search", "Review"],
     description:
       "Repository-aware coding assistant using Tree-sitter chunking and vector retrieval for context-aware code reviews and patches.",
+    problem:
+      "Naive line-based code splitting breaks functions and classes mid-logic, degrading LLM code review accuracy. Used Tree-sitter AST parsing to index coherent syntactic units into Qdrant for repository-aware explanations and patch suggestions.",
+    sampleOutput: `{
+  "target_symbol": "reconcile_partition()",
+  "risk": "Missing transaction rollback on partial batch write",
+  "suggested_patch": "Wrap upsert loop inside async with session.begin():"
+}`,
     highlights: [
       "Developed a repository-aware coding assistant that indexes source code for semantic search and generates context-aware explanations and reviews.",
       "Used Tree-sitter-based code chunking and vector retrieval to provide relevant repository context for code analysis and patch suggestions.",

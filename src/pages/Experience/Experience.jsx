@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Briefcase, Calendar, MapPin, CheckCircle2, ArrowRight } from "lucide-react";
 import SpotlightCard from "@/components/ui/SpotlightCard";
+import DataPipelineSimulator from "@/components/DataPipelineSimulator";
 import { EXPERIENCE_DATA } from "@/data/portfolioData";
 
 export default function ExperienceSection() {
@@ -121,6 +122,8 @@ export default function ExperienceSection() {
             );
           })}
         </div>
+
+        <DataPipelineSimulator />
       </div>
     </section>
   );
