@@ -1,14 +1,15 @@
 const DIRECT_RESUME_URL = (import.meta.env.VITE_RESUME_PUBLIC_URL || "").trim();
-export const FALLBACK_RESUME_URL =
-  "https://drive.google.com/file/d/1tppKMCDPsWeHdtFIaMD-jWEUdVSz9hW-/view?usp=sharing";
+export const FALLBACK_RESUME_URL = "/Anand_Shukla_Resume.pdf";
 
 export function markResumeUpdated() {
-  // Kept for API compatibility with existing listeners in UI.
   window.dispatchEvent(new Event("resume-updated"));
 }
 
 export function getPublicResumeUrl() {
-  return DIRECT_RESUME_URL || FALLBACK_RESUME_URL;
+  if (!DIRECT_RESUME_URL || DIRECT_RESUME_URL.includes("drive.google.com")) {
+    return FALLBACK_RESUME_URL;
+  }
+  return DIRECT_RESUME_URL;
 }
 
 export async function resolvePublicResumeUrl() {

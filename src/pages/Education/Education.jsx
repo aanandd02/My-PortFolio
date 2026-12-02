@@ -1,132 +1,86 @@
-import { Calendar, BookOpen } from "lucide-react";
 import { motion } from "framer-motion";
+import { GraduationCap, Calendar, MapPin, BookOpen } from "lucide-react";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import { EDUCATION_DATA } from "@/data/portfolioData";
 
-/* animations */
-const container = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.15 } },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
-  },
-};
-
-const EducationCard = ({ degree, school, year, description, mascot, wide }) => (
-  <motion.div
-    variants={item}
-    whileHover={{ y: -6 }}
-    className={`group relative ${wide ? "md:col-span-2" : ""}`}
-  >
-    {/* premium border glow */}
-    <div className="absolute -inset-[1.5px] bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-600 rounded-xl opacity-0 group-hover:opacity-100 blur-sm transition duration-500" />
-
-    <div className="relative bg-white/90 backdrop-blur-xl border border-slate-200 rounded-xl p-8 h-full transition-all duration-300 group-hover:border-slate-350 shadow-md">
-      <div className="space-y-4">
-        {/* title */}
-        <div className="flex items-center gap-3">
-          <motion.span
-            animate={{ y: [0, -4, 0] }}
-            transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-            className="text-3xl"
-          >
-            {mascot}
-          </motion.span>
-          <h3 className="text-xl md:text-2xl font-bold text-slate-800">
-            {degree}
-          </h3>
-        </div>
-
-        <p className="text-slate-600 flex items-center gap-2 font-semibold">
-          <BookOpen className="w-5 h-5 text-indigo-600" />
-          {school}
-        </p>
-
-        <p className="text-slate-500 flex items-center gap-2 text-sm font-medium">
-          <Calendar className="w-4 h-4 text-slate-400" />
-          {year}
-        </p>
-
-        <p className="text-slate-600 text-sm border-l-2 border-indigo-500/40 pl-4 leading-relaxed font-medium">
-          {description}
-        </p>
-      </div>
-    </div>
-  </motion.div>
-);
-
-const EducationSection = () => {
-  const educationData = [
-    {
-      degree: "B.Tech in Electronics and Communication Engineering",
-      school: "Indian Institute of Information Technology, Nagpur",
-      mascot: "🎓",
-      year: "Nov 2022 – Jun 2026",
-      description:
-        "Relevant Coursework: Data Structures, Algorithms, Operating Systems, OOP, Computer Networks, Database Management Systems",
-      wide: true,
-    },
-    {
-      degree: "Secondary School Certificate (Class X)",
-      school: "SMT D Singh, Doorwani Nagar, Naini, Prayagraj, Uttar Pradesh",
-      mascot: "📘",
-      year: "2020",
-      description: "Completed Class 10th with strong academic foundation.",
-    },
-    {
-      degree: "Senior School Certificate (Class XII)",
-      school: "SMT D Singh, Doorwani Nagar, Naini, Prayagraj, Uttar Pradesh",
-      mascot: "📗",
-      year: "2022",
-      description: "Completed Class 12th in Science Stream.",
-    },
-  ];
-
+export default function EducationSection() {
   return (
-    <section
-      className="bg-transparent py-14 md:py-24 relative overflow-hidden"
-    >
-      {/* background glow */}
-      <div className="absolute top-20 left-20 w-96 h-96 bg-sky-400/[0.08] blur-[120px] rounded-full" />
-      <div className="absolute bottom-20 right-20 w-96 h-96 bg-indigo-400/[0.08] blur-[120px] rounded-full" />
-
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        {/* title */}
+    <section className="relative py-20 px-4 sm:px-6 overflow-hidden w-full">
+      <div className="container mx-auto max-w-6xl relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="text-center mb-10 md:mb-16"
+          transition={{ duration: 0.5 }}
+          className="mb-8"
         >
-          <p className="text-indigo-600 text-sm font-bold tracking-widest uppercase mb-3">Academic</p>
-          <h2 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-600 bg-clip-text text-transparent">
-            Education
-          </h2>
-          <p className="text-slate-500 mt-4 max-w-xl mx-auto font-semibold">
-            Academic journey and foundations
+          <p className="font-mono text-xs text-blue-600 dark:text-cyan-400 uppercase tracking-[0.2em] mb-1.5">
+            04 / Academic Foundation
           </p>
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-slate-900 dark:text-white tracking-tight">
+            <span className="gradient-text">Education</span>
+          </h2>
         </motion.div>
 
-        {/* cards */}
         <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="visible"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 max-w-6xl mx-auto"
+          transition={{ duration: 0.5 }}
         >
-          {educationData.map((edu, i) => (
-            <EducationCard key={i} {...edu} />
-          ))}
+          <SpotlightCard className="p-6 sm:p-8">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br from-blue-500/15 to-emerald-500/15 dark:from-cyan-500/20 dark:to-emerald-500/20 border border-blue-500/25 dark:border-cyan-400/30 flex items-center justify-center">
+                  <GraduationCap className="w-6 h-6 text-blue-600 dark:text-cyan-300" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <h3 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white">
+                    {EDUCATION_DATA.institution}
+                  </h3>
+                  <p className="text-emerald-700 dark:text-emerald-300 font-semibold text-xs sm:text-sm">
+                    {EDUCATION_DATA.degree}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
+                    <span className="inline-flex items-center gap-1.5 font-mono">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                      {EDUCATION_DATA.period}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-mono">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      {EDUCATION_DATA.location}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:text-right shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 dark:border-emerald-400/30 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
+                  B.Tech Graduate • Class of 2026
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800/80">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-3">
+                <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                Relevant Coursework
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {EDUCATION_DATA.coursework.map((course) => (
+                  <span
+                    key={course}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-medium hover:border-blue-400 dark:hover:border-cyan-400/35 transition-colors"
+                  >
+                    {course}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </SpotlightCard>
         </motion.div>
       </div>
     </section>
   );
-};
-
-export default EducationSection;
+}

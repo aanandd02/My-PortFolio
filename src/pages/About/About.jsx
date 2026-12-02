@@ -1,57 +1,121 @@
+import { motion } from "framer-motion";
+import { Database, ShieldCheck, Sparkles, MapPin, GraduationCap } from "lucide-react";
 import HeroImg from "@/assets/images/Anand.jpg";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import { PROFILE } from "@/data/portfolioData";
+
+const PILLARS = [
+  {
+    icon: ShieldCheck,
+    title: "Pipeline Quality & Reconciliation",
+    desc: "Source-to-target checks, record-level SQL validation, and mismatch investigation across AWS datasets & YugabyteDB.",
+    accent: "text-blue-600 dark:text-cyan-300 bg-blue-500/10 dark:bg-cyan-500/10 border-blue-500/25 dark:border-cyan-400/25",
+  },
+  {
+    icon: Database,
+    title: "Distributed Backends & Databases",
+    desc: "Transaction-safe MySQL updates, atomic MongoDB reservations, Elasticsearch indexing, and serverless AWS Lambda + SQS workflows.",
+    accent: "text-emerald-600 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25 dark:border-emerald-400/25",
+  },
+  {
+    icon: Sparkles,
+    title: "Production AI & Agentic Systems",
+    desc: "Multimodal OCR + Vision LLM pipelines, LangGraph multi-tool agents, Qdrant hybrid retrieval, and Tree-sitter code intelligence.",
+    accent: "text-amber-600 dark:text-amber-300 bg-amber-500/10 border-amber-500/25 dark:border-amber-400/25",
+  },
+];
 
 export default function About() {
   return (
-    <section id="about" className="py-20 md:py-32 text-slate-800 bg-transparent relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/4 w-[500px] h-[500px] bg-sky-400/[0.08] rounded-full blur-[150px]" />
-      <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-indigo-400/[0.08] rounded-full blur-[150px]" />
-
-      <div className="mx-auto max-w-5xl space-y-10 px-6 md:space-y-16 relative z-10">
-        <div className="space-y-3">
-          <p className="text-indigo-600 text-sm font-bold tracking-widest uppercase">About Me</p>
-          <h2 className="relative z-10 max-w-xl text-3xl sm:text-4xl font-bold lg:text-5xl text-slate-900 leading-tight">
-            Aspiring Software Engineer <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-indigo-600">&</span> Backend Developer
+    <section className="py-20 px-4 sm:px-6 relative overflow-hidden w-full">
+      <div className="container mx-auto max-w-6xl relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="mb-8"
+        >
+          <p className="font-mono text-xs text-blue-600 dark:text-cyan-400 uppercase tracking-[0.2em] mb-1.5">
+            01 / Profile Overview
+          </p>
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-slate-900 dark:text-white tracking-tight">
+            Engineering Reliable{" "}
+            <span className="gradient-text">Data &amp; AI Systems</span>
           </h2>
-        </div>
+        </motion.div>
 
-        <div className="grid items-center gap-10 sm:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:gap-12 lg:gap-20">
-          <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[320px]">
-            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-sky-500/10 to-indigo-500/10 blur-2xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-3 shadow-xl backdrop-blur-sm">
-              <div className="absolute inset-x-6 top-0 h-24 rounded-full bg-sky-500/10 blur-3xl" />
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-slate-100">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          {/* Portrait Frame */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-4 mx-auto w-full max-w-[270px]"
+          >
+            <SpotlightCard className="p-2.5">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-900">
                 <img
                   src={HeroImg}
-                  className="h-full w-full object-cover object-top"
-                  alt="Portrait of Anand"
+                  alt="Portrait of Anand Shukla"
                   width={1074}
                   height={1432}
                   loading="lazy"
                   decoding="async"
+                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
+                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-col gap-0.5">
+                  <span className="font-display font-bold text-white text-sm">
+                    {PROFILE.name}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-cyan-300">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-2.5 h-2.5" /> Mirzapur, IN
+                    </span>
+                    <span>•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <GraduationCap className="w-2.5 h-2.5" /> IIIT Nagpur
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            </SpotlightCard>
+          </motion.div>
 
-          <div className="relative space-y-5">
-            <p className="text-lg font-bold text-indigo-600">Hi, I&apos;m Anand.</p>
-            <p className="text-base leading-8 text-slate-600 md:text-lg font-medium">
-              I am an aspiring Software Engineer & Backend Developer with a deep
-              passion for coding and problem-solving. I enjoy working with
-              technologies like Java, JavaScript, Node.js, and Python to build
-              something new every day, whether it&apos;s an innovative project, a
-              handy tool, or a creative solution to a challenge. Beyond writing
-              code, I bring curiosity, adaptability, and a strong work ethic,
-              allowing me to contribute effectively to teams and projects. I&apos;m
-              always eager to take on new challenges, refine my skills, and
-              explore fresh ideas.
-            </p>
-            <p className="text-base leading-8 text-slate-500 md:text-lg font-medium">
-              Thank you for visiting my portfolio and taking the time to explore
-              my work!
-            </p>
-          </div>
+          {/* Summary & 3 Pillars */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-8 space-y-4"
+          >
+            <SpotlightCard className="p-5 sm:p-6" enableTilt={false}>
+              <p className="text-slate-700 dark:text-slate-200 text-sm sm:text-[15px] leading-relaxed font-medium">
+                {PROFILE.summary}
+              </p>
+            </SpotlightCard>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              {PILLARS.map((pillar, idx) => (
+                <SpotlightCard key={idx} className="p-4 sm:p-5">
+                  <div
+                    className={`w-9 h-9 rounded-lg border flex items-center justify-center mb-3 ${pillar.accent}`}
+                  >
+                    <pillar.icon className="w-4 h-4" />
+                  </div>
+                  <h3 className="font-display font-bold text-slate-900 dark:text-slate-100 text-sm mb-1.5">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">
+                    {pillar.desc}
+                  </p>
+                </SpotlightCard>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

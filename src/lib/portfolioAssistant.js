@@ -1,8 +1,18 @@
 const DEFAULT_RESUME_FALLBACK = "Resume is available on request along with project walkthrough highlights.";
 
 const PORTFOLIO_SCOPE_KEYWORDS = [
+  "hi",
+  "hello",
+  "hey",
+  "namaste",
+  "help",
+  "tell",
+  "what",
+  "which",
+  "how",
+  "who",
   "anand",
-  "aanand",
+  "shukla",
   "he",
   "his",
   "him",
@@ -12,21 +22,47 @@ const PORTFOLIO_SCOPE_KEYWORDS = [
   "summary",
   "about",
   "experience",
+  "kfintech",
+  "yugabytedb",
+  "yugabyte",
   "intern",
   "internship",
   "synup",
   "brandx",
   "project",
   "projects",
+  "ordersync",
+  "sikhoflow",
+  "svr",
+  "codesavant",
+  "reservemate",
+  "anubhav",
+  "mealstack",
+  "hotel",
   "skill",
   "skills",
+  "data",
+  "pipeline",
+  "reconciliation",
+  "validation",
+  "quality",
   "backend",
   "api",
-  "system design",
-  "architecture",
-  "debug",
-  "debugging",
-  "reliability",
+  "sql",
+  "python",
+  "fastapi",
+  "rag",
+  "agent",
+  "langgraph",
+  "langchain",
+  "llamaindex",
+  "qdrant",
+  "celery",
+  "redis",
+  "tree-sitter",
+  "ocr",
+  "vision",
+  "multimodal",
   "resume",
   "cv",
   "college",
@@ -36,182 +72,170 @@ const PORTFOLIO_SCOPE_KEYWORDS = [
   "btech",
   "iiit",
   "nagpur",
-  "school",
   "contact",
-  "interview",
   "email",
   "phone",
   "linkedin",
   "github",
-  "ai",
-  "llm",
-  "groq",
+  "leetcode",
+  "knight",
+  "2006",
   "aws",
   "lambda",
+  "sqs",
+  "s3",
   "mysql",
+  "postgresql",
   "mongodb",
+  "dynamodb",
   "elasticsearch",
-  "react",
-  "node",
-  "express",
-  "python",
-  "developer",
-  "engineer",
+  "docker",
   "hire",
   "fit",
-  "sikhoflow",
-  "sikho",
-  "flow",
-  "codesavant",
-  "codesavant-ai",
-  "reservemate",
-  "anubhav",
-  "billing",
-  "mealstack",
-  "hotel booking",
-  "svr",
-  "shree vishwanath",
-  "roadways",
-  "hr",
-  "automation",
+  "achievement",
   "portfolio",
   "everything",
   "all",
 ];
 
 const OUT_OF_SCOPE_REPLY =
-  "I can only help with questions about Anand, his experience, projects, skills, resume, or contact details.";
+  "I can only help with questions about Anand Shukla, his Data Engineering experience, projects, technical skills, LeetCode achievements, resume, or contact details.";
 
 const portfolioContext = `
-Candidate name: Anand
-Role focus: Aspiring Software Engineer and Backend Developer.
-Tone rule: Reply in clear, natural, professional English. Be descriptive when asked about projects.
-Scope rule: Answer only questions about Anand's profile, experience, and projects. If the question is entirely outside Anand's background, reply with: "${OUT_OF_SCOPE_REPLY}"
-Evidence rule: Do not invent details. Use only the resume/profile facts below.
-Resume rule: Treat the following details as the source of truth for Anand's resume-style summary, experience, projects, skills, education, and contact information.
+Candidate name: Anand Shukla
+Role focus: Data Engineer (Python • SQL • AWS • YugabyteDB) & AI/Backend Systems Engineer.
+Tone rule: Reply in clear, natural, professional English. Be concise, specific, and recruiter-ready.
+Scope rule: Answer only questions about Anand Shukla's profile, experience, education, skills, achievements, and projects. If entirely outside scope, reply with: "${OUT_OF_SCOPE_REPLY}"
+Evidence rule: Do not invent details. Use only the verified resume facts below.
 
-About:
-- Anand is a backend-focused engineer who enjoys building practical products and solving problems.
-- He is comfortable with APIs, backend workflows, cloud tools, and AI integrations.
+Professional Summary:
+- Data Engineer with hands-on experience in Python, SQL and AWS, currently validating data pipelines across AWS-hosted datasets and YugabyteDB.
+- Experienced in writing data-quality scripts, performing source-to-target checks, investigating data mismatches, and developing backend services and cloud-based processing workflows.
 
 Experience:
-- Backend Engineer Intern at Synup (Jan 2026 - Mar 2026): Worked on serverless microservices using AWS Lambda, MySQL, Elasticsearch, and S3. Resolved a critical race condition in the Prospect-Up pipeline. Built an Outscraper-powered ingestion pipeline for optimized search.
-- Backend Developer Intern at BrandX (Oct 2024 - Jan 2025): Built scalable backend APIs for Kumbh Mela 2024 Cottage Booking System, supporting 50K+ users and reducing latency by 40% using MongoDB optimization.
+1. KFintech — Data Engineer (Sep 2026 – Present, India):
+   - Write Python scripts and SQL queries to validate end-to-end data pipelines and check data accuracy across AWS-hosted datasets and YugabyteDB.
+   - Perform source-to-target and record-level checks, compare processed data across systems, and investigate mismatches during pipeline validation.
+2. Synup — SDE Intern (Jan 2026 – Apr 2026, Bengaluru, Karnataka, India):
+   - Built a serverless, event-driven fan-out pipeline using AWS Lambda, MySQL and Elasticsearch to process application events across services.
+   - Resolved a concurrency-related race condition by implementing transaction-safe MySQL updates to maintain consistency across distributed workflows.
+3. BrandX — SDE Intern (Oct 2025 – Jan 2026, Noida, India):
+   - Developed a booking system using Node.js and MongoDB with atomic slot allocation and reservation workflows for concurrent booking requests.
+   - Improved database query patterns and introduced compound indexes to support efficient API responses under peak traffic.
 
-Projects (Featured in this Portfolio):
-1. SikhoFlow (2026): AI-powered infrastructure for educational institutions. Features personalized tutoring, automated assessments, and administrative excellence in one ecosystem. (AI/LLMs, Modern Frontend).
-2. AI HR Email Automation (Nov 2025): Automates personalized HR outreach emails using Google Sheets contacts, Groq-based subject/body generation, Gmail delivery, and local JSON duplicate prevention. (Node.js, Groq SDK, Google Sheets API, Nodemailer).
-3. Shree Vishwanath Roadways (SVR) (Oct 2025): Official single-page logistics marketing website with hero video, fleet gallery lightbox, testimonial carousel, contact/maps, and WhatsApp actions. (React 19, Framer Motion, Tailwind).
-4. CodeSavant-AI (Jan 2025 - Feb 2025): AI-powered code review app where users submit code and get structured feedback sections for mistakes, improvements, and corrected code via Groq API. (React, Auth0, Node.js, Express, Groq, Serverless).
-5. ReserveMate (Nov 2024 - Jan 2025): Full-stack restaurant reservation app featuring validated booking flow, success feedback UX, and DynamoDB-based reservation storage. (React 18, Node.js, Express, AWS DynamoDB, AWS Lambda).
-6. Anubhav Billing (2025): Billing and pharmacy management project focused on streamlined invoice handling and day-to-day medical store operations. (React.js, Node.js, Express.js, MongoDB).
-7. MealStack (Mar 2025 - Apr 2025): Secure backend with JWT auth and role-based access for food ordering operations. (Node.js, Express.js, MongoDB, JWT).
-8. Hotel Booking API (May 2025 - Jun 2025): REST API backend for hotel management with schema validation and role-based filtering. (Node.js, Express.js, MongoDB, Mongoose).
+Flagship Projects:
+1. Multimodal Document Intelligence (github.com/aanandd02/multimodal-doc-intelligence):
+   - Tech: Python, FastAPI, OCR, Vision LLM, OpenCV, AWS S3, SQS, Lambda.
+   - Built an invoice and business-document processing pipeline combining OCR and vision-language models to extract structured JSON data.
+   - Designed asynchronous S3, SQS and Lambda workflows with validation, confidence scoring and failure handling for document-processing tasks.
+2. Enterprise RAG and Agent Platform (github.com/aanandd02/enterprise-agentic-rag):
+   - Tech: Python, FastAPI, LangGraph, Qdrant, PostgreSQL, Redis, Celery, Docker.
+   - Built PDF/DOCX ingestion and retrieval workflows using parsing, semantic chunking, embeddings, hybrid search, reranking and citation-grounded answers.
+   - Implemented asynchronous ingestion with Redis and Celery, plus a multi-tool agent supporting knowledge retrieval and PostgreSQL tools.
+3. AI Code Intelligence and Review Agent (github.com/aanandd02/ai-code-intelligence):
+   - Tech: Python, FastAPI, React, Qdrant, Tree-sitter, Docker.
+   - Developed a repository-aware coding assistant that indexes source code for semantic search and generates context-aware explanations and reviews.
+   - Used Tree-sitter-based code chunking and vector retrieval to provide relevant repository context for code analysis and patch suggestions.
 
-Skills:
-- Languages: C, Java, JavaScript, Python, SQL.
-- Backend: Node.js, Express.js, REST APIs, JWT Auth, Microservices, System Design.
-- Databases & Search: MySQL, MongoDB, Elasticsearch, DynamoDB.
-- Cloud: AWS, Lambda, EC2, S3, API Gateway, SQS, SNS, CloudWatch, Serverless.
-- AI & LLMs: LangChain, Hugging Face, Prompt Engineering, Groq APIs.
-- Frontend: React, HTML, CSS, Tailwind.
-- Tools: Git, GitHub, Docker, Postman.
-- Extra: 400+ LeetCode problems solved.
+Additional Shipped Projects in Portfolio:
+- OrderSync Backend API (github.com/aanandd02/ordersync-Backend): Async FastAPI & PostgreSQL order/transaction service with optimistic locking, idempotent transactions, SQL Window Functions & Raw SQL CTE reporting.
+- SikhoFlow (sikhoflow.com, github.com/aanandd02/SikhoFlow): AI-powered educational infrastructure with personalized tutoring & automated assessments.
+- AI HR Email Automation (github.com/aanandd02/Ai-emails-automation): Node.js + Groq SDK + Google Sheets + Nodemailer outreach pipeline.
+- Shree Vishwanath Roadways (SVR) (svr-1skj.onrender.com): React 19 + Framer Motion logistics website.
+- CodeSavant-AI (codesavant-ai.onrender.com): AI code review platform with Auth0, Node.js, and Groq API.
+- ReserveMate (reservemate-frontend.onrender.com): Full-stack reservation app on React, Node.js, AWS DynamoDB & Lambda.
+- Anubhav Billing (anubhav-billing.onrender.com): Pharmacy billing & inventory system (React, Node.js, MongoDB).
+- MealStack (github.com/Aanandshukla02/MealStack): Secure food ordering backend with JWT auth and RBAC.
+- Hotel Booking API (github.com/Aanandshukla02/Node_Hotels): REST API backend with Mongoose validation and role filtering.
+
+Technical Skills:
+- Programming: Python, SQL, Java, JavaScript
+- Data Engineering: Data Pipeline Validation, Data Quality Checks, Source-to-Target Validation, Data Reconciliation, Python Scripting, SQL Queries
+- Databases: YugabyteDB, PostgreSQL, MySQL, MongoDB, DynamoDB, Redis, Elasticsearch, Qdrant
+- AWS / DevOps: S3, SQS, Lambda, EC2, API Gateway, CloudWatch, Docker, Git, GitHub, Postman
+- Frameworks: FastAPI, LangChain, LangGraph, LlamaIndex, Hugging Face Transformers
 
 Education:
-- B.Tech in Electronics and Communication Engineering from Indian Institute of Information Technology (IIIT), Nagpur. (Nov 2022 to Jun 2026).
+- Indian Institute of Information Technology Nagpur — B.Tech in Electronics and Communication Engineering (Nov 2022 – Jun 2026, Nagpur, Maharashtra).
+- Coursework: Database Management Systems, Data Structures and Algorithms, Operating Systems, Computer Networks.
+
+Achievements:
+- LeetCode Knight with a contest rating of 2006; ranked in the top 2.44% globally and solved 400+ problems across DSA (leetcode.com/u/aanandd02).
+- Built and deployed backend applications using Node.js, MongoDB, MySQL and AWS, applying API design and database fundamentals.
 
 Contact:
+- Location: Mirzapur, Uttar Pradesh, India
 - Email: aanandd9076@gmail.com
 - Phone: +91-9076823328
 - LinkedIn: linkedin.com/in/aanandd02
 - GitHub: github.com/aanandd02
+- LeetCode: leetcode.com/u/aanandd02
 `;
 
 export function isPortfolioQuestion(question) {
   const normalized = question.toLowerCase();
-  if (normalized.length > 3 && (normalized.includes("everything") || normalized.includes("all "))) return true;
+  if (normalized.length > 3 && (normalized.includes("everything") || normalized.includes("all "))) {
+    return true;
+  }
   return PORTFOLIO_SCOPE_KEYWORDS.some((keyword) => normalized.includes(keyword));
 }
 
 export function getFallbackReply(input, resumeUrl = "") {
   const text = input.toLowerCase();
 
-  if (text.includes("30-second") || text.includes("summary") || text.includes("profile") || text.includes("everything") || text.includes("all ")) {
-    return "Anand is a backend-focused engineer with hands-on experience in APIs, serverless systems, cloud workflows, and AI products. His portfolio features projects like CodeSavant-AI, ReserveMate, AI HR Email Automation, and SVR. He's interned at Synup and BrandX, building real-world scalable systems.";
+  if (text.includes("kfintech") || text.includes("current") || text.includes("yugabyte")) {
+    return "At KFintech (Sep 2026 – Present), Anand works as a Data Engineer validating end-to-end data pipelines across AWS-hosted datasets and YugabyteDB using Python scripts and SQL queries, performing source-to-target and record-level checks and investigating data mismatches.";
   }
 
-  if (text.includes("synup") || text.includes("intern") || text.includes("impact")) {
-    return "At Synup, Anand worked on serverless backend systems with AWS Lambda, MySQL, Elasticsearch, and S3. He fixed a race condition in a critical pipeline and built an ingestion workflow that improved search quality and profile reliability.";
+  if (text.includes("synup") || text.includes("brandx") || text.includes("experience") || text.includes("intern")) {
+    return "Anand is currently a Data Engineer at KFintech (Sep 2026 – Present). Previously, he interned as an SDE at Synup (Jan–Apr 2026), building an AWS Lambda/MySQL/Elasticsearch event-driven fan-out pipeline and fixing a concurrency race condition, and at BrandX (Oct 2025–Jan 2026), engineering atomic MongoDB booking workflows with compound indexes.";
   }
 
-  if (text.includes("project") || text.includes("all ") || text.includes("portfolio")) {
-    return "Anand's portfolio includes several featured projects: 1) SikhoFlow (AI educational infrastructure), 2) AI HR Email Automation, 3) Shree Vishwanath Roadways (SVR), 4) CodeSavant-AI, 5) ReserveMate, 6) Anubhav Billing, 7) MealStack, and 8) Hotel Booking API. Let me know if you want details on any specific one!";
+  if (text.includes("multimodal") || text.includes("ocr") || text.includes("document")) {
+    return "Multimodal Document Intelligence (Python, FastAPI, OCR, Vision LLM, OpenCV, AWS S3, SQS, Lambda) extracts structured JSON from invoices and business documents using asynchronous S3/SQS/Lambda workflows with confidence scoring and failure handling.";
   }
 
-  if (text.includes("sikhoflow") || text.includes("sikho") || text.includes("flow")) {
-    return "SikhoFlow is an AI-powered infrastructure for modern educational institutions, featuring personalized tutoring, automated assessments, and administrative analytics within a seamless ecosystem.";
+  if (text.includes("rag") || text.includes("langgraph") || text.includes("qdrant") || text.includes("celery")) {
+    return "Enterprise RAG and Agent Platform (Python, FastAPI, LangGraph, Qdrant, PostgreSQL, Redis, Celery, Docker) handles async PDF/DOCX ingestion, semantic chunking, hybrid search, reranking, citation-grounded answers, and a multi-tool agent with PostgreSQL integration.";
   }
 
-  if (text.includes("codesavant")) {
-    return "CodeSavant-AI is an AI-powered code review app using React, Node.js, and the Groq API. It takes user code, analyzes it for mistakes, and provides structured feedback and corrected code.";
+  if (text.includes("code intelligence") || text.includes("tree-sitter") || text.includes("review agent")) {
+    return "AI Code Intelligence and Review Agent (Python, FastAPI, React, Qdrant, Tree-sitter, Docker) indexes repositories using Tree-sitter AST chunking and vector search to generate context-aware explanations, code reviews, and patch suggestions.";
   }
 
-  if (text.includes("reservemate")) {
-    return "ReserveMate is a full-stack restaurant reservation app built with React, Node.js, and AWS (Lambda and DynamoDB). It handles the complete booking flow with validated success UX.";
+  if (text.includes("project") || text.includes("portfolio")) {
+    return "Anand's 3 flagship projects are: 1) Multimodal Document Intelligence (OCR + Vision LLM on AWS S3/SQS/Lambda), 2) Enterprise RAG and Agent Platform (LangGraph, Qdrant, PostgreSQL, Redis, Celery), and 3) AI Code Intelligence and Review Agent (Tree-sitter, FastAPI, React, Qdrant).";
   }
 
-  if (text.includes("anubhav") || text.includes("billing")) {
-    return "Anubhav Billing is a pharmacy management and billing system built with React, Node.js, and MongoDB, focused on streamlining invoice generation and day-to-day operations.";
+  if (text.includes("leetcode") || text.includes("knight") || text.includes("2006") || text.includes("achievement")) {
+    return "Anand is a LeetCode Knight with a contest rating of 2006 (Top 2.44% globally) and has solved 400+ DSA problems (leetcode.com/u/aanandd02).";
   }
 
-  if (text.includes("system design") || text.includes("scale") || text.includes("architecture")) {
-    return "Anand has a strong base in backend architecture, including service separation, event-driven workflows, concurrency handling, and scalable API design. His internship work shows that he can think beyond just writing endpoints.";
+  if (text.includes("skill") || text.includes("tech stack") || text.includes("database") || text.includes("aws")) {
+    return "Anand's stack spans Python, SQL, Java, JavaScript; Data Pipeline Validation & Reconciliation; YugabyteDB, PostgreSQL, MySQL, MongoDB, DynamoDB, Redis, Elasticsearch, Qdrant; AWS (S3, SQS, Lambda, EC2, API Gateway, CloudWatch), Docker; and FastAPI, LangChain, LangGraph, LlamaIndex.";
   }
 
-  if (text.includes("reliability") || text.includes("debug") || text.includes("issue")) {
-    return "He approaches debugging in a structured way: understand the failure, isolate the bottleneck, and fix it with data-backed reasoning. His Synup work is a good example because he handled a real race-condition issue in production-like systems.";
-  }
-
-  if (text.includes("day one") || text.includes("ready") || text.includes("hire")) {
-    return "He is internship-ready because he can contribute quickly in backend and API work, communicate clearly, and work comfortably with tools like Git, Docker, Postman, AWS, Node.js, and databases.";
-  }
-
-  if (text.includes("ai") || text.includes("llm") || text.includes("automation")) {
-    return "Anand uses AI in practical ways. In projects like AI HR Email Automation and CodeSavant-AI, he connected model outputs to real product workflows instead of using AI just for demo value.";
-  }
-
-  if (text.includes("skill") || text.includes("backend") || text.includes("tech stack")) {
-    return "His core strengths include Node.js, Express, Python, REST APIs, JWT auth, MySQL, MongoDB, Elasticsearch, AWS serverless tools, and practical AI integrations. He is strongest on backend engineering.";
+  if (text.includes("summary") || text.includes("profile") || text.includes("about") || text.includes("everything")) {
+    return "Anand Shukla is a Data Engineer at KFintech with hands-on experience in Python, SQL, AWS, and YugabyteDB. He has interned at Synup and BrandX, built 3 flagship AI/Data systems, and holds a LeetCode Knight badge (2006 rating, Top 2.44% globally).";
   }
 
   if (text.includes("resume") || text.includes("cv")) {
     return resumeUrl ? `You can view Anand's resume here: ${resumeUrl}` : DEFAULT_RESUME_FALLBACK;
   }
 
-  if (
-    text.includes("college") ||
-    text.includes("education") ||
-    text.includes("degree") ||
-    text.includes("b.tech") ||
-    text.includes("btech")
-  ) {
-    return "Anand is pursuing his B.Tech in Electronics and Communication Engineering from the Indian Institute of Information Technology (IIIT), Nagpur (Nov 2022 - Jun 2026).";
+  if (text.includes("college") || text.includes("education") || text.includes("degree") || text.includes("iiit")) {
+    return "Anand holds a B.Tech in Electronics and Communication Engineering from IIIT Nagpur (Nov 2022 – Jun 2026), with coursework in DBMS, DSA, Operating Systems, and Computer Networks.";
   }
 
-  if (text.includes("contact") || text.includes("interview") || text.includes("reach")) {
-    return "You can contact Anand at aanandd9076@gmail.com, +91-9076823328, LinkedIn (linkedin.com/in/aanandd02), or GitHub (github.com/aanandd02).";
-  }
-
-  if (text.includes("about") || text.includes("anand")) {
-    return "Anand is a backend-first engineer with practical experience in APIs, cloud workflows, and product-focused development. He is especially strong in backend systems where reliability and clear execution matter.";
+  if (text.includes("contact") || text.includes("email") || text.includes("phone") || text.includes("reach")) {
+    return "You can reach Anand Shukla at aanandd9076@gmail.com, +91-9076823328, LinkedIn (linkedin.com/in/aanandd02), GitHub (github.com/aanandd02), or LeetCode (leetcode.com/u/aanandd02).";
   }
 
   if (!isPortfolioQuestion(text)) {
     return OUT_OF_SCOPE_REPLY;
   }
 
-  return "You can ask about Anand's experience, his featured projects (like CodeSavant-AI, ReserveMate, SVR), his skills, education, resume, or contact details.";
+  return "You can ask about Anand's Data Engineering work at KFintech, his Synup/BrandX internships, flagship AI/RAG projects, LeetCode Knight (2006) rating, skills, or contact details.";
 }
 
 export async function fetchPortfolioAssistantReply({ question, messages = [], resumeUrl = "" }) {

@@ -52,10 +52,12 @@ export const renderCustomIcon = (icon, theme) => {
 export default function IconCloud({
   iconSlugs = [],
   imageArray,
+  themeOverride,
 }) {
   const [data, setData] = useState(null);
   const { theme } = useTheme();
   const [isMobile, setIsMobile] = useState(false);
+  const activeTheme = themeOverride || theme || "dark";
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -75,9 +77,9 @@ export default function IconCloud({
     if (!data) return null;
 
     return Object.values(data.simpleIcons).map((icon) =>
-      renderCustomIcon(icon, theme || "dark")
+      renderCustomIcon(icon, activeTheme)
     );
-  }, [data, theme]);
+  }, [data, activeTheme]);
 
   const cloudProps = useMemo(() => getCloudProps(isMobile), [isMobile]);
 

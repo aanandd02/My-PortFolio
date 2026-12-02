@@ -1,20 +1,18 @@
 import { useState } from "react";
-import { Send, Phone, MapPin, Mail, Linkedin, Github } from "lucide-react";
 import { motion } from "framer-motion";
-
-const container = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.15 } },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
-  },
-};
+import {
+  Send,
+  Phone,
+  MapPin,
+  Mail,
+  Linkedin,
+  Github,
+  Trophy,
+  ArrowUpRight,
+} from "lucide-react";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import { PROFILE } from "@/data/portfolioData";
+import { playHoverSound } from "@/lib/sounds";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -25,9 +23,10 @@ export default function Contact() {
   });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const validateForm = () => {
-    let temp = {};
+    const temp = {};
     if (!formData.name.trim()) temp.name = "Name is required";
     if (!formData.email.trim()) temp.email = "Email is required";
     else if (!/\S+@\S+\.\S+/.test(formData.email)) temp.email = "Invalid email";
@@ -39,8 +38,9 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (!validateForm() || submitting) return;
 
+    setSubmitting(true);
     const form = new FormData();
     form.append("access_key", "f94db06b-b8c1-42b1-b610-48429b0adf32");
     Object.entries(formData).forEach(([k, v]) => form.append(k, v));
@@ -52,172 +52,224 @@ export default function Contact() {
       });
       const data = await res.json();
       if (res.ok) {
-        setStatus("Message sent successfully!");
+        setStatus("Message sent successfully! I will respond shortly.");
         setFormData({ name: "", email: "", subject: "", message: "" });
         setErrors({});
-      } else setStatus(data.message || "Error sending message");
+      } else {
+        setStatus(data.message || "Error sending message");
+      }
     } catch {
-      setStatus("Something went wrong. Try again.");
+      setStatus("Something went wrong. Please try emailing directly.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  return (
-    <section
-      className="bg-transparent py-14 md:py-24 relative overflow-hidden text-slate-800"
-    >
-      {/* background glow */}
-      <div className="absolute top-20 left-20 w-96 h-96 bg-sky-400/[0.08] blur-[120px] rounded-full" />
-      <div className="absolute bottom-20 right-20 w-96 h-96 bg-indigo-400/[0.08] blur-[120px] rounded-full" />
+  const contactItems = [
+    {
+      icon: Mail,
+      label: "Email",
+      value: PROFILE.email,
+      link: PROFILE.emailHref,
+    },
+    {
+      icon: Phone,
+      label: "Phone",
+      value: PROFILE.phone,
+      link: PROFILE.phoneHref,
+    },
+    {
+      icon: MapPin,
+      label: "Location",
+      value: PROFILE.location,
+    },
+    {
+      icon: Linkedin,
+      label: "LinkedIn",
+      value: "linkedin.com/in/aanandd02",
+      link: PROFILE.links.linkedin,
+    },
+    {
+      icon: Github,
+      label: "GitHub",
+      value: "github.com/aanandd02",
+      link: PROFILE.links.github,
+    },
+    {
+      icon: Trophy,
+      label: "LeetCode",
+      value: "leetcode.com/u/aanandd02",
+      link: PROFILE.links.leetcode,
+    },
+  ];
 
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        {/* header */}
+  return (
+    <section className="relative pt-20 pb-10 px-4 sm:px-6 overflow-hidden w-full">
+      <div className="container mx-auto max-w-6xl relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="text-center mb-10 md:mb-16"
+          transition={{ duration: 0.5 }}
+          className="mb-8"
         >
-          <p className="text-indigo-600 text-sm font-bold tracking-widest uppercase mb-3">Connect</p>
-          <h2 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-600 bg-clip-text text-transparent">
-            Get in Touch
+          <p className="font-mono text-xs text-blue-600 dark:text-cyan-400 uppercase tracking-[0.2em] mb-1.5">
+            07 / Get In Touch
+          </p>
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-slate-900 dark:text-white tracking-tight">
+            Let&apos;s Build{" "}
+            <span className="gradient-text">Something Impactful</span>
           </h2>
-          <p className="text-slate-500 mt-4 max-w-xl mx-auto font-semibold">
-            Have an opportunity or idea? Let's build something impactful.
+          <p className="text-slate-600 dark:text-slate-400 mt-2 max-w-xl text-sm">
+            Open to discussions around Data Engineering, distributed pipelines, AWS cloud architecture, and AI systems.
           </p>
         </motion.div>
 
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center"
-        >
-          {/* CONTACT INFO */}
-          <motion.div variants={item} className="space-y-5 md:space-y-7">
-            {[
-              {
-                icon: Mail,
-                label: "Email",
-                value: "aanandd9076@gmail.com",
-                link: "mailto:aanandd9076@gmail.com",
-              },
-              {
-                icon: Phone,
-                label: "Phone",
-                value: "+91-9076823328",
-                link: "tel:+919076823328",
-              },
-              {
-                icon: MapPin,
-                label: "Location",
-                value: "Mirzapur, Uttar Pradesh, India",
-              },
-              {
-                icon: Linkedin,
-                label: "LinkedIn",
-                value: "linkedin.com/in/aanandd02",
-                link: "https://www.linkedin.com/in/aanandd02/",
-              },
-              {
-                icon: Github,
-                label: "GitHub",
-                value: "github.com/aanandd02",
-                link: "https://github.com/aanandd02",
-              },
-            ].map((c, i) => (
-              <div key={i} className="flex items-center gap-4 group">
-                <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-sm transition-all duration-300 group-hover:border-indigo-500/30 group-hover:bg-indigo-50">
-                  <c.icon className="w-5 h-5 text-indigo-600" />
-                </div>
-                <div>
-                  <p className="font-bold text-slate-800">{c.label}</p>
-                  {c.link ? (
-                    <a
-                      href={c.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-slate-500 hover:text-indigo-600 transition-colors font-semibold"
-                    >
-                      {c.value}
-                    </a>
-                  ) : (
-                    <p className="text-slate-500 font-semibold">{c.value}</p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Contact Details Grid */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3"
+          >
+            {contactItems.map((c) => {
+              const Icon = c.icon;
+              const inner = (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 shrink-0 rounded-xl bg-blue-500/10 dark:bg-cyan-500/10 border border-blue-500/20 dark:border-cyan-400/25 flex items-center justify-center text-blue-600 dark:text-cyan-300">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        {c.label}
+                      </p>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {c.value}
+                      </p>
+                    </div>
+                  </div>
+                  {c.link && (
+                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-cyan-300 shrink-0 transition-colors" />
                   )}
                 </div>
-              </div>
-            ))}
+              );
+
+              return c.link ? (
+                <a
+                  key={c.label}
+                  href={c.link}
+                  target={c.link.startsWith("http") ? "_blank" : undefined}
+                  rel={c.link.startsWith("http") ? "noopener noreferrer" : undefined}
+                  onMouseEnter={playHoverSound}
+                  className="block"
+                >
+                  <SpotlightCard className="p-3.5" enableTilt={false}>
+                    {inner}
+                  </SpotlightCard>
+                </a>
+              ) : (
+                <SpotlightCard key={c.label} className="p-3.5" enableTilt={false}>
+                  {inner}
+                </SpotlightCard>
+              );
+            })}
           </motion.div>
 
-          {/* FORM */}
+          {/* Direct Message Form */}
           <motion.div
-            variants={item}
-            className="relative group rounded-2xl"
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-7"
           >
-            {/* glow border */}
-            <div className="absolute -inset-[1.5px] bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-600 rounded-2xl opacity-0 group-hover:opacity-100 blur-sm transition duration-500" />
-
-            <div className="relative bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl p-5 sm:p-7 transition-all duration-300 group-hover:border-slate-300 shadow-md">
-              <form onSubmit={handleSubmit} className="space-y-5">
-                {["name", "email", "subject"].map((field) => (
-                  <div key={field}>
-                    <input
-                      type={field === "email" ? "email" : "text"}
-                      placeholder={`Your ${field.charAt(0).toUpperCase() + field.slice(1)}`}
-                      value={formData[field]}
-                      onChange={(e) =>
-                        setFormData({ ...formData, [field]: e.target.value })
-                      }
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500/50 focus:bg-white outline-none text-slate-800 placeholder:text-slate-400 transition-all duration-300"
-                    />
-                    {errors[field] && (
-                      <p className="text-red-500 text-sm mt-1 font-semibold">
-                        {errors[field]}
-                      </p>
-                    )}
-                  </div>
-                ))}
+            <SpotlightCard className="p-5 sm:p-7" enableTilt={false}>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {["name", "email"].map((field) => (
+                    <div key={field}>
+                      <label className="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        {field}
+                      </label>
+                      <input
+                        type={field === "email" ? "email" : "text"}
+                        placeholder={field === "email" ? "you@company.com" : "Your name"}
+                        value={formData[field]}
+                        onChange={(e) => setFormData({ ...formData, [field]: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 focus:border-blue-500 dark:focus:border-cyan-400/60 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm transition-colors"
+                      />
+                      {errors[field] && (
+                        <p className="text-rose-500 dark:text-rose-400 text-xs mt-1 font-medium">{errors[field]}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
 
                 <div>
+                  <label className="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                    Subject
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Data Engineering opportunity / Project collaboration"
+                    value={formData.subject}
+                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 focus:border-blue-500 dark:focus:border-cyan-400/60 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm transition-colors"
+                  />
+                  {errors.subject && (
+                    <p className="text-rose-500 dark:text-rose-400 text-xs mt-1 font-medium">{errors.subject}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                    Message
+                  </label>
                   <textarea
                     rows="4"
-                    placeholder="Your Message"
+                    placeholder="Tell me about the role, data stack, or project..."
                     value={formData.message}
-                    onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
-                    }
-                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500/50 focus:bg-white outline-none text-slate-800 placeholder:text-slate-400 transition-all duration-300 resize-none"
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 focus:border-blue-500 dark:focus:border-cyan-400/60 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm transition-colors resize-none"
                   />
                   {errors.message && (
-                    <p className="text-red-500 text-sm mt-1 font-semibold">
-                      {errors.message}
-                    </p>
+                    <p className="text-rose-500 dark:text-rose-400 text-xs mt-1 font-medium">{errors.message}</p>
                   )}
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-650 hover:from-sky-400 hover:to-indigo-500 font-bold flex items-center justify-center gap-2.5 transition-all duration-300 text-white shadow-md shadow-indigo-500/10 hover:shadow-indigo-500/20"
+                  disabled={submitting}
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-600 to-emerald-600 dark:from-cyan-400 dark:via-teal-400 dark:to-emerald-400 text-white dark:text-[#04070f] font-bold text-sm tracking-wide flex items-center justify-center gap-2 hover:brightness-110 transition-all shadow-md disabled:opacity-60"
                 >
-                  Send Message <Send className="w-4 h-4" />
+                  <span>{submitting ? "Sending..." : "Send Message"}</span>
+                  <Send className="w-4 h-4" />
                 </button>
               </form>
 
               {status && (
                 <p
-                  className={`mt-4 text-center text-sm font-bold ${
-                    status.includes("successfully")
-                      ? "text-emerald-600"
-                      : "text-red-500"
+                  className={`mt-4 text-center text-sm font-semibold ${
+                    status.includes("successfully") ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"
                   }`}
                 >
                   {status}
                 </p>
               )}
-            </div>
+            </SpotlightCard>
           </motion.div>
-        </motion.div>
+        </div>
+
+        {/* Footer */}
+        <footer className="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+          <p>© {new Date().getFullYear()} {PROFILE.name}. All rights reserved.</p>
+          <p className="text-slate-600 dark:text-slate-400">
+            DATA ENGINEER • PYTHON • SQL • AWS • YUGABYTEDB
+          </p>
+        </footer>
       </div>
     </section>
   );

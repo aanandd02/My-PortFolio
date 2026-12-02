@@ -1,132 +1,127 @@
 import { motion } from "framer-motion";
-import { Layers, Code2, Server } from "lucide-react";
+import { Briefcase, Calendar, MapPin, CheckCircle2, ArrowRight } from "lucide-react";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import { EXPERIENCE_DATA } from "@/data/portfolioData";
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.15, duration: 0.6, ease: "easeOut" },
-  }),
-};
-
-const ExperienceCard = ({
-  title,
-  company,
-  period,
-  description,
-  icon: Icon,
-  index,
-}) => (
-  <motion.div
-    variants={cardVariants}
-    initial="hidden"
-    whileInView="visible"
-    viewport={{ once: true }}
-    custom={index}
-    whileHover={{ y: -8 }}
-    className="group relative rounded-xl"
-  >
-    {/* Premium gradient border */}
-    <div className="absolute -inset-[1.5px] bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-600 rounded-xl opacity-0 group-hover:opacity-100 transition duration-500 blur-sm" />
-
-    {/* Card */}
-    <div className="relative bg-white/90 backdrop-blur-xl border border-slate-200 rounded-xl p-7 h-full transition-all duration-300 group-hover:border-slate-300 shadow-md hover:shadow-lg">
-      {/* Icon */}
-      <motion.div
-        animate={{ y: [0, -6, 0] }}
-        transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-        className="mb-5"
-      >
-        <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-          <Icon className="w-6 h-6 text-indigo-600" />
-        </div>
-      </motion.div>
-
-      {/* Content */}
-      <div className="space-y-3">
-        <h3 className="text-xl font-bold text-slate-800 tracking-wide">
-          {title}
-        </h3>
-
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-indigo-600 font-bold">{company}</span>
-          <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-xs font-semibold">
-            {period}
-          </span>
-        </div>
-
-        <p className="text-slate-600 leading-relaxed text-[15px] pt-2 font-medium">
-          {description}
-        </p>
-      </div>
-    </div>
-  </motion.div>
-);
-
-const ExperienceSection = () => {
-  const experiences = [
-    {
-      icon: Server,
-      title: "Backend Engineer Intern",
-      company: "Synup",
-      period: "Jan 2026 – Mar 2026",
-      description:
-        "Worked on serverless microservices using AWS Lambda, MySQL, Elasticsearch, and S3 in an event-driven fan-out system. Resolved a critical race condition in Prospect-Up pipeline with consistent MySQL transactional updates across concurrent services, and built a quarterly Outscraper-powered ingestion pipeline for optimized search and reliable profile generation.",
-    },
-    {
-      icon: Code2,
-      title: "Backend Developer Intern",
-      company: "BrandX",
-      period: "Oct 2024 – Jan 2025",
-      description:
-        "Developed scalable backend APIs for booking, authentication, and admin dashboards in the Kumbh Mela 2024 Cottage Booking System (50K+ users). Optimized MongoDB queries, payment workflows, and API response performance, reducing latency by 40% under 10K+ concurrent requests.",
-    },
-    {
-      icon: Layers,
-      title: "Decor Team Member",
-      company: "Tantrafiesta Tech Fest",
-      period: "Oct 2023",
-      description:
-        "Handled decor execution for a technical fest with 300+ participants, enhancing overall event experience.",
-    },
-  ];
-
+export default function ExperienceSection() {
   return (
-    <section
-      className="bg-transparent pt-6 md:pt-8 pb-12 md:pb-16 relative overflow-hidden"
-    >
-      {/* Background glow */}
-      <div className="absolute top-20 left-20 w-96 h-96 bg-sky-400/[0.08] blur-[120px] rounded-full" />
-      <div className="absolute bottom-20 right-20 w-96 h-96 bg-indigo-400/[0.08] blur-[120px] rounded-full" />
-
-      <div className="relative container mx-auto px-4 sm:px-6">
+    <section className="relative py-20 px-4 sm:px-6 overflow-hidden w-full">
+      <div className="container mx-auto max-w-6xl relative z-10">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="text-center mb-8 md:mb-12"
+          transition={{ duration: 0.5 }}
+          className="mb-8"
         >
-          <p className="text-indigo-600 text-sm font-bold tracking-widest uppercase mb-3">Career</p>
-          <h2 className="text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-600 bg-clip-text">
-            Experience
+          <p className="font-mono text-xs text-blue-600 dark:text-cyan-400 uppercase tracking-[0.2em] mb-1.5">
+            03 / Career Trajectory
+          </p>
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-slate-900 dark:text-white tracking-tight">
+            Professional{" "}
+            <span className="gradient-text">Experience</span>
           </h2>
-          <p className="text-slate-500 mt-4 max-w-xl mx-auto font-semibold">
-            Professional work and technical involvement
+          <p className="text-slate-600 dark:text-slate-400 mt-2 max-w-2xl text-sm">
+            Validating enterprise data pipelines, engineering serverless event-driven systems,
+            and scaling high-concurrency backend architectures.
           </p>
         </motion.div>
 
-        {/* Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8 max-w-6xl mx-auto">
-          {experiences.map((exp, index) => (
-            <ExperienceCard key={index} {...exp} index={index} />
-          ))}
+        {/* Vertical Timeline */}
+        <div className="relative space-y-5">
+          {/* Glowing vertical rail on md+ */}
+          <div className="hidden md:block absolute left-5 top-4 bottom-4 w-px bg-gradient-to-b from-blue-500/60 via-emerald-500/45 to-amber-500/30 dark:from-cyan-400/70 dark:via-emerald-400/45 dark:to-amber-400/30" />
+
+          {EXPERIENCE_DATA.map((exp, idx) => {
+            const dotColor =
+              exp.accent === "cyan"
+                ? "bg-blue-600 dark:bg-cyan-400 shadow-[0_0_16px_rgba(37,99,235,0.6)] dark:shadow-[0_0_20px_rgba(34,211,238,0.8)]"
+                : exp.accent === "emerald"
+                ? "bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_16px_rgba(16,185,129,0.6)]"
+                : "bg-amber-500 dark:bg-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.6)]";
+
+            const badgeStyle =
+              exp.accent === "cyan"
+                ? "text-blue-700 dark:text-cyan-300 bg-blue-500/10 dark:bg-cyan-500/15 border-blue-500/30 dark:border-cyan-400/35"
+                : exp.accent === "emerald"
+                ? "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 dark:bg-emerald-500/15 border-emerald-500/30 dark:border-emerald-400/35"
+                : "text-amber-700 dark:text-amber-300 bg-amber-500/10 dark:bg-amber-500/15 border-amber-500/30 dark:border-amber-400/35";
+
+            return (
+              <motion.div
+                key={`${exp.company}-${exp.period}`}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
+                className="relative md:pl-12"
+              >
+                {/* Timeline node */}
+                <div className="hidden md:flex absolute left-[12px] top-6 w-[16px] h-[16px] rounded-full bg-white dark:bg-[#050816] border-2 border-slate-300 dark:border-slate-700 items-center justify-center">
+                  <span className={`w-2 h-2 rounded-full ${dotColor}`} />
+                </div>
+
+                <SpotlightCard className="p-5">
+                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3.5 border-b border-slate-200 dark:border-slate-800/80">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border ${badgeStyle}`}
+                        >
+                          <Briefcase className="w-3 h-3" />
+                          {exp.badge}
+                        </span>
+                        <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                          {exp.role}
+                        </h3>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+                        <span className="font-bold text-blue-700 dark:text-cyan-300 flex items-center gap-1">
+                          {exp.company}
+                          <ArrowRight className="w-3 h-3 text-slate-400 dark:text-slate-500" />
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs">
+                          <MapPin className="w-3 h-3" />
+                          {exp.location}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="inline-flex items-center gap-1.5 self-start lg:self-center px-3 py-1 rounded-lg bg-slate-100 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                      <span>{exp.period}</span>
+                    </div>
+                  </div>
+
+                  {/* Impact bullets */}
+                  <ul className="mt-3.5 space-y-2">
+                    {exp.highlights.map((point, pIdx) => (
+                      <li key={pIdx} className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Stack Pills */}
+                  <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/60 flex flex-wrap gap-1.5">
+                    {exp.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 font-mono text-[11px] text-slate-700 dark:text-slate-300"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </SpotlightCard>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
-};
-
-export default ExperienceSection;
+}

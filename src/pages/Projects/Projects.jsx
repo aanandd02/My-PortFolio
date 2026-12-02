@@ -1,287 +1,347 @@
-import { useTransform, motion, useScroll } from "framer-motion";
+import { Suspense, lazy, useState } from "react";
+import { motion } from "framer-motion";
 import Tilt from "react-parallax-tilt";
-import { useRef, useState, useEffect } from "react";
+import {
+  Github,
+  ExternalLink,
+  CheckCircle2,
+  ArrowRight,
+  Cpu,
+  Layers,
+  Sparkles,
+  Boxes,
+  Database,
+} from "lucide-react";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import { FLAGSHIP_PROJECTS, ARCHIVE_PROJECTS } from "@/data/portfolioData";
+import { playHoverSound } from "@/lib/sounds";
 
-import codeSavantImg from "../../assets/images/CodeSavant-AI.jpg";
-import reserveMateImg from "../../assets/images/Reservemate.jpg";
-import mealStackImg from "../../assets/images/MealStack.jpg";
-import hotelApiImg from "../../assets/images/Hotel Booking API.jpg";
-import svrImg from "../../assets/images/SVR.jpg";
-import mailautoImg from "../../assets/images/ai-email-automation-banner.jpg";
-import anubhavMedicalImg from "../../assets/images/AnubhavMedical.jpg";
-import sikhoFlowImg from "../../assets/images/sikhoflow.jpg";
-
-const projects = [
-  {
-    title: "SikhoFlow",
-    description:
-      "AI-powered infrastructure for modern educational institutions. Features personalized tutoring, automated assessments, and administrative excellence all integrated into one seamless ecosystem.",
-    src: sikhoFlowImg,
-    color: "#6366f1",
-    githubLink: "",
-    liveLink: "https://sikhoflow.com",
-    tech: "AI/LLMs, Modern Frontend, Cloud Infrastructure",
-    date: "2026",
-  },
-  {
-    title: "AI HR Email Automation",
-    description:
-      "Automates personalized HR outreach emails using Google Sheets contacts, Groq-based subject/body generation, Gmail delivery, and local JSON duplicate prevention.",
-    src: mailautoImg,
-    color: "#8b5cf6",
-    githubLink: "https://github.com/aanandd02/Ai-emails-automation",
-    liveLink: "",
-    tech: "Node.js (ESM), Groq SDK, Google Sheets API, Nodemailer, dotenv",
-    date: "Nov 2025",
-  },
-  {
-    title: "Shree Vishwanath Roadways (SVR)",
-    description:
-      "Official single-page logistics marketing website for SVR with hero video, fleet gallery lightbox, testimonial carousel, contact + maps, WhatsApp/Get Quote actions, and PWA caching.",
-    src: svrImg,
-    color: "#eab308",
-    githubLink: "https://github.com/aanandd02/SVR",
-    liveLink: "https://svr-1skj.onrender.com",
-    tech: "React 19, Vite 7, Framer Motion, React Icons, react-tsparticles, CSS",
-    date: "Oct 2025",
-  },
-  {
-    title: "CodeSavant-AI",
-    description:
-      "AI-powered code review app where users submit code by language and get structured feedback sections for mistakes, improvements, and corrected code via Groq-backed review API.",
-    src: codeSavantImg,
-    color: "#f97316",
-    githubLink: "https://github.com/aanandd02/CodeSavant-AI",
-    liveLink: "https://codesavant-ai.onrender.com",
-    tech: "React 19, Vite, Auth0, Node.js, Express, Groq API, Serverless",
-    date: "Jan 2025 - Feb 2025",
-  },
-  {
-    title: "ReserveMate",
-    description:
-      "Full-stack restaurant reservation app with React frontend and Express API, featuring validated booking flow, success feedback UX, and DynamoDB-based reservation storage.",
-    src: reserveMateImg,
-    color: "#10b981",
-    githubLink: "https://github.com/aanandd02/ReserveMate",
-    liveLink: "https://reservemate-frontend.onrender.com",
-    tech: "React 18, Vite 5, Node.js, Express, AWS DynamoDB, AWS Lambda",
-    date: "Nov 2024 - Jan 2025",
-  },
-  {
-    title: "Anubhav Billing",
-    description:
-      "Billing and pharmacy management project focused on streamlined invoice handling and day-to-day medical store operations.",
-    src: anubhavMedicalImg,
-    color: "#ef4444",
-    githubLink: "https://github.com/aanandd02/Anubhav-Billing",
-    liveLink: "https://anubhav-billing.onrender.com/",
-    tech: "React.js, Node.js, Express.js, MongoDB",
-    date: "2025",
-  },
-  {
-    title: "MealStack",
-    description:
-      "Secure backend with JWT auth and role-based access for food ordering operations.",
-    src: mealStackImg,
-    color: "#3b82f6",
-    githubLink: "https://github.com/Aanandshukla02/MealStack",
-    liveLink: "",
-    tech: "Node.js, Express.js, MongoDB, JWT",
-    date: "Mar 2025 - Apr 2025",
-  },
-  {
-    title: "Hotel Booking API",
-    description:
-      "REST API backend for hotel management with schema validation and role-based filtering.",
-    src: hotelApiImg,
-    color: "#f59e0b",
-    githubLink: "https://github.com/Aanandshukla02/Node_Hotels",
-    liveLink: "",
-    tech: "Node.js, Express.js, MongoDB, Mongoose",
-    date: "May 2025 - Jun 2025",
-  },
-];
+const Pipeline3DShowcase = lazy(() => import("@/components/three/Pipeline3DShowcase"));
 
 export default function Projects() {
-  const container = useRef(null);
-  const indicatorVisibleRef = useRef(true);
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ["start start", "end end"],
-  });
+  const [activeTab, setActiveTab] = useState("all");
+  const totalCount = FLAGSHIP_PROJECTS.length + ARCHIVE_PROJECTS.length;
 
-  const [showIndicator, setShowIndicator] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    return scrollYProgress.on("change", (latest) => {
-      const next = latest < 0.95;
-      if (indicatorVisibleRef.current !== next) {
-        indicatorVisibleRef.current = next;
-        setShowIndicator(next);
-      }
-    });
-  }, [scrollYProgress]);
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    const update = () => setIsMobile(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
+  const showFlagships = activeTab === "all" || activeTab === "flagship";
+  const showShipped = activeTab === "all" || activeTab === "shipped";
 
   return (
-    <main className="relative" ref={container}>
-      <section className="text-[#1e293b] w-full pb-10 md:pb-16">
-        <div className="pt-10 md:pt-14 pb-4 text-center px-4">
-          <p className="text-indigo-600 text-sm font-bold tracking-widest uppercase mb-3">Portfolio</p>
-          <h2 className="text-3xl sm:text-4xl md:text-6xl font-bold bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-600 bg-clip-text text-transparent">
-            Featured Projects
-          </h2>
+    <section className="relative py-20 px-4 sm:px-6 overflow-hidden w-full">
+      <div className="container mx-auto max-w-6xl relative z-10">
+        {/* Section Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6 md:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <p className="font-mono text-xs text-blue-600 dark:text-cyan-400 uppercase tracking-[0.2em] mb-1.5">
+              05 / Engineering Showcase
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-slate-900 dark:text-white tracking-tight">
+              All Projects <span className="gradient-text">({totalCount})</span>
+            </h2>
+            <p className="text-slate-600 dark:text-slate-400 mt-2 max-w-2xl text-sm">
+              Flagship AI &amp; Data Engineering systems plus all shipped full-stack, automation, and backend APIs.
+            </p>
+          </motion.div>
+
+          {/* Filter Tabs */}
+          <div className="inline-flex flex-wrap p-1 rounded-xl glass-panel self-start gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab("all")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === "all"
+                  ? "bg-blue-600/10 dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-200 border border-blue-500/30 dark:border-cyan-400/35"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              }`}
+            >
+              <Boxes className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+              All ({totalCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("flagship")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === "flagship"
+                  ? "bg-blue-600/10 dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-200 border border-blue-500/30 dark:border-cyan-400/35"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+              AI &amp; Data ({FLAGSHIP_PROJECTS.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("shipped")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                activeTab === "shipped"
+                  ? "bg-blue-600/10 dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-200 border border-blue-500/30 dark:border-cyan-400/35"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              Full-Stack &amp; APIs ({ARCHIVE_PROJECTS.length})
+            </button>
+          </div>
         </div>
 
-        {isMobile ? (
-          <div className="px-4">
-            <div className="flex items-stretch gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {projects.map((project, i) => (
-                <div key={`mobile_${i}`} className="snap-center shrink-0 w-[88vw] max-w-[380px] flex">
-                  <ProjectCardContent project={project} compact />
-                </div>
+        {/* Interactive 3D Pipeline Topology Showcase */}
+        <Suspense fallback={null}>
+          <Pipeline3DShowcase />
+        </Suspense>
+
+        {/* Flagship Resume Projects - Compact 3-Column Bento Grid */}
+        {showFlagships && (
+          <div className="space-y-4 mb-10">
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-blue-700 dark:text-cyan-300 font-semibold">
+                Flagship AI &amp; Data Engineering Systems
+              </span>
+              <div className="h-px flex-1 bg-gradient-to-r from-blue-500/35 dark:from-cyan-500/35 to-transparent" />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              {FLAGSHIP_PROJECTS.map((project, idx) => (
+                <FlagshipProjectCard key={project.id} project={project} index={idx} />
               ))}
             </div>
-            <p className="mt-3 text-center text-xs text-slate-500 font-semibold">Swipe left/right to view projects</p>
           </div>
-        ) : (
-          projects.map((project, i) => {
-            const targetScale = 1 - (projects.length - 1 - i) * 0.05;
-            return (
-              <DesktopCard
-                key={`desktop_${i}`}
-                i={i}
-                project={project}
-                progress={scrollYProgress}
-                range={[i * (1 / projects.length), 1]}
-                targetScale={targetScale}
-              />
-            );
-          })
         )}
-      </section>
 
-      {!isMobile && showIndicator && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5 }}
-          className="fixed bottom-5 inset-x-0 flex flex-col items-center justify-center text-sm z-[9999] pointer-events-none select-none"
-        >
-          <span className="mb-1 text-xs sm:text-sm opacity-70 tracking-widest uppercase font-semibold text-slate-650">Scroll Down</span>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="animate-bounce opacity-75 text-slate-700"
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <polyline points="19,12 12,19 5,12" />
-          </svg>
-        </motion.div>
-      )}
-    </main>
+        {/* All Shipped Full-Stack & Backend Builds - Compact 3-Column Grid */}
+        {showShipped && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300 font-semibold">
+                Shipped Full-Stack, Automation &amp; Backend Builds
+              </span>
+              <div className="h-px flex-1 bg-gradient-to-r from-emerald-500/35 to-transparent" />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {ARCHIVE_PROJECTS.map((project, idx) => (
+                <motion.div
+                  key={project.title}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: (idx % 3) * 0.06 }}
+                >
+                  <Tilt
+                    tiltMaxAngleX={3}
+                    tiltMaxAngleY={3}
+                    perspective={1200}
+                    transitionSpeed={1000}
+                    className="h-full"
+                  >
+                    <SpotlightCard className="h-full flex flex-col overflow-hidden" enableTilt={false}>
+                      {/* Compact Image or Technical Header */}
+                      {project.image ? (
+                        <div className="relative h-36 w-full overflow-hidden bg-slate-200 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800/80">
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+                          <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/90 dark:bg-[#050816]/85 border border-slate-200 dark:border-slate-700/80 text-blue-700 dark:text-cyan-300 font-semibold">
+                              0{idx + 1}
+                            </span>
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/90 dark:bg-[#050816]/85 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300">
+                              {project.date}
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="relative h-36 w-full overflow-hidden bg-gradient-to-br from-blue-50 via-cyan-50 to-emerald-50 dark:from-[#07152b] dark:via-[#091b33] dark:to-[#061224] border-b border-slate-200 dark:border-slate-800/80 p-4 flex flex-col justify-between">
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/90 dark:bg-[#050816]/80 border border-blue-300 dark:border-cyan-400/30 text-blue-700 dark:text-cyan-300 font-semibold">
+                              0{idx + 1} • API
+                            </span>
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/90 dark:bg-[#050816]/80 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300">
+                              {project.date}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-9 h-9 rounded-lg bg-blue-500/15 dark:bg-cyan-500/15 border border-blue-500/30 dark:border-cyan-400/30 flex items-center justify-center">
+                              <Database className="w-4 h-4 text-blue-700 dark:text-cyan-300" />
+                            </div>
+                            <span className="font-mono text-xs text-blue-800 dark:text-cyan-200 font-semibold">
+                              {project.badge || "Backend Architecture"}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Card Body */}
+                      <div className="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                          <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1.5">
+                            {project.title}
+                          </h3>
+                          <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed mb-3 line-clamp-3">
+                            {project.description}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5 mb-3">
+                            {project.tech.map((t) => (
+                              <span
+                                key={t}
+                                className="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 font-mono text-[10px] text-slate-700 dark:text-slate-300"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center gap-4">
+                          {project.githubLink && (
+                            <a
+                              href={project.githubLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onMouseEnter={playHoverSound}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-300 transition-colors"
+                            >
+                              <Github className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                              <span>Code</span>
+                            </a>
+                          )}
+                          {project.liveLink && (
+                            <a
+                              href={project.liveLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onMouseEnter={playHoverSound}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-200 transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>Live</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </SpotlightCard>
+                  </Tilt>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
-function DesktopCard({ project, progress, range, targetScale }) {
-  const scale = useTransform(progress, range, [1, targetScale]);
+function FlagshipProjectCard({ project, index }) {
+  const accentText =
+    project.accent === "emerald"
+      ? "text-emerald-600 dark:text-emerald-300"
+      : project.accent === "amber"
+      ? "text-amber-600 dark:text-amber-300"
+      : "text-blue-600 dark:text-cyan-300";
+
+  const accentBadge =
+    project.accent === "emerald"
+      ? "bg-emerald-500/10 dark:bg-emerald-500/15 border-emerald-500/30 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300"
+      : project.accent === "amber"
+      ? "bg-amber-500/10 dark:bg-amber-500/15 border-amber-500/30 dark:border-amber-400/30 text-amber-700 dark:text-amber-300"
+      : "bg-blue-500/10 dark:bg-cyan-500/15 border-blue-500/30 dark:border-cyan-400/30 text-blue-700 dark:text-cyan-300";
 
   return (
-    <div className="h-[86vh] sticky top-20 flex items-center justify-center">
-      <motion.div
-        style={{ scale }}
-        className="w-[88%] lg:w-[75%] xl:w-[65%] h-[420px] md:h-[400px] lg:h-[460px]"
-        whileHover={{ y: -8, transition: { duration: 0.3 } }}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.45, delay: index * 0.07 }}
+      className="h-full"
+    >
+      <Tilt
+        tiltMaxAngleX={3}
+        tiltMaxAngleY={3}
+        perspective={1200}
+        transitionSpeed={1100}
+        className="h-full"
       >
-        <Tilt tiltMaxAngleX={5} tiltMaxAngleY={5} perspective={2000} transitionSpeed={1500} scale={1.01} className="w-full h-full">
-          <ProjectCardContent project={project} />
-        </Tilt>
-      </motion.div>
-    </div>
-  );
-}
+        <SpotlightCard className="p-5 h-full flex flex-col justify-between" enableTilt={false}>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                0{index + 1} / FLAGSHIP
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${accentBadge}`}
+              >
+                {project.tag}
+              </span>
+            </div>
 
-function ProjectCardContent({ project, compact = false }) {
-  return (
-    <div className="w-full h-full flex flex-col md:flex-row bg-white/95 rounded-2xl overflow-hidden shadow-xl border border-slate-200 backdrop-blur-sm">
-      <div className={`w-full shrink-0 md:w-[50%] ${compact ? "h-[190px]" : "h-[220px] md:h-full"} relative overflow-hidden bg-slate-100`}>
-        {project.src ? (
-          <img
-            src={project.src}
-            alt={project.title}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover opacity-90 transition-opacity duration-300 hover:opacity-100"
-          />
-        ) : (
-          <span>Project Preview</span>
-        )}
-        <div
-          className="absolute inset-0"
-          style={{ backgroundColor: project.color, mixBlendMode: "overlay", opacity: 0.15 }}
-        />
-      </div>
+            <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+              {project.title}
+            </h3>
 
-      <div className={`w-full flex-1 md:w-[50%] min-h-0 ${compact ? "p-4" : "p-6 md:p-8 lg:p-10"} flex flex-col justify-between overflow-hidden`}>
-        <div>
-          <h3 className={`${compact ? "text-lg" : "text-xl md:text-2xl lg:text-3xl"} font-bold mb-2 text-slate-800`}>
-            {project.title}
-          </h3>
-          <p className={`${compact ? "text-sm" : "text-sm md:text-base"} text-slate-650 leading-relaxed mb-2 font-medium`}>
-            {project.description}
-          </p>
-          <p className="text-xs md:text-sm text-slate-500 italic mb-1 font-semibold">{project.tech}</p>
-          <p className="text-xs text-slate-400 font-semibold">{project.date}</p>
-        </div>
+            {/* Compact Horizontal Pipeline Flow Chips */}
+            <div className="rounded-xl bg-slate-100/90 dark:bg-[#050a16]/90 border border-slate-200 dark:border-slate-800/90 p-2.5">
+              <div className="flex items-center gap-1.5 mb-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                <Cpu className={`w-3 h-3 ${accentText}`} />
+                <span>Pipeline Flow</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1">
+                {project.pipelineSteps.map((step, stepIdx) => (
+                  <span key={step} className="inline-flex items-center gap-1">
+                    <span className="px-1.5 py-0.5 rounded bg-white dark:bg-[#0a1326] border border-slate-200 dark:border-slate-800 font-mono text-[10px] text-slate-800 dark:text-slate-200">
+                      {step}
+                    </span>
+                    {stepIdx < project.pipelineSteps.length - 1 && (
+                      <ArrowRight className={`w-2.5 h-2.5 ${accentText}`} />
+                    )}
+                  </span>
+                ))}
+              </div>
+            </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-200 flex gap-4">
-          {project.githubLink && (
-            <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 hover:text-indigo-600 transition-colors font-semibold">
-              <GitHubIcon color={project.color} />
-              <span>Code</span>
+            <ul className="space-y-2 pt-0.5">
+              {project.highlights.map((item, i) => (
+                <li key={i} className="flex items-start gap-2 text-slate-700 dark:text-slate-300/95 text-xs leading-relaxed">
+                  <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${accentText}`} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
+            <div className="flex flex-wrap gap-1.5">
+              {project.tech.map((t) => (
+                <span
+                  key={t}
+                  className="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 font-mono text-[10px] text-slate-700 dark:text-slate-300"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+
+            <a
+              href={project.githubLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={playHoverSound}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-cyan-300 hover:text-blue-600 dark:hover:text-cyan-200 transition-colors"
+            >
+              <Github className="w-3.5 h-3.5" />
+              <span>View on GitHub</span>
+              <ArrowRight className="w-3 h-3" />
             </a>
-          )}
-
-          {project.liveLink && (
-            <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 hover:text-indigo-600 transition-colors font-semibold">
-              <LiveIcon color={project.color} />
-              <span>Live</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GitHubIcon({ color }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-    </svg>
-  );
-}
-
-function LiveIcon({ color }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <line x1="2" y1="12" x2="22" y2="12" />
-      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-    </svg>
+          </div>
+        </SpotlightCard>
+      </Tilt>
+    </motion.div>
   );
 }

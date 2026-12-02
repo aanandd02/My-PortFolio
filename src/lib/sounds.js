@@ -16,7 +16,7 @@ export const playHoverSound = () => {
     
     osc.start();
     osc.stop(ctx.currentTime + 0.1);
-  } catch (e) {
+  } catch {
     // Audio might be blocked by browser policy before first user interaction
   }
 };
@@ -39,7 +39,7 @@ export const playOpenSound = () => {
     
     osc.start();
     osc.stop(ctx.currentTime + 0.2);
-  } catch (e) {
+  } catch {
     // Ignore
   }
 };
@@ -62,7 +62,7 @@ export const playCloseSound = () => {
     
     osc.start();
     osc.stop(ctx.currentTime + 0.15);
-  } catch (e) {
+  } catch {
     // Ignore
   }
 };

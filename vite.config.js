@@ -7,30 +7,31 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'apple-touch-icon.png', 'masked-icon.svg'],
+      registerType: "autoUpdate",
+      includeAssets: ["favicon.png", "apple-touch-icon.png", "masked-icon.svg"],
       manifest: {
-        name: 'Anand Portfolio',
-        short_name: 'Anand',
-        description: 'Portfolio of Anand, Backend Software Engineer',
-        theme_color: '#020617',
-        background_color: '#020617',
-        display: 'standalone',
+        name: "Anand Shukla — Data Engineer",
+        short_name: "Anand Shukla",
+        description:
+          "Portfolio of Anand Shukla — Data Engineer (Python, SQL, AWS, YugabyteDB, AI & RAG Systems)",
+        theme_color: "#04070f",
+        background_color: "#04070f",
+        display: "standalone",
         icons: [
           {
-            src: '/pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
+            src: "/pwa-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
           },
           {
-            src: '/pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
-      }
-    })
+            src: "/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any maskable",
+          },
+        ],
+      },
+    }),
   ],
   build: {
     sourcemap: false,
@@ -38,6 +39,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           react: ["react", "react-dom"],
+          three: ["three", "@react-three/fiber", "@react-three/drei"],
           motion: ["framer-motion"],
           icons: ["react-icons", "lucide-react"],
           prism: ["prismjs"],
