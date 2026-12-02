@@ -200,6 +200,18 @@ export default function Hero() {
                 <Trophy className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span>LeetCode 2006</span>
               </motion.a>
+
+              <motion.button
+                type="button"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => window.dispatchEvent(new CustomEvent("open-anand-ai"))}
+                onMouseEnter={playHoverSound}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-500/10 dark:bg-cyan-500/15 border border-blue-500/30 dark:border-cyan-400/35 text-blue-700 dark:text-cyan-200 hover:bg-blue-500/20 dark:hover:bg-cyan-500/25 text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Ask Anand AI</span>
+              </motion.button>
             </div>
           </motion.div>
 

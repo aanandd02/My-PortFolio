@@ -116,9 +116,9 @@ export default function App() {
               <Contact />
             </Suspense>
           </div>
-
-          <PortfolioChatbot />
         </div>
+
+        <PortfolioChatbot />
       </div>
     </ThemeProvider>
   );

@@ -14,6 +14,7 @@ import {
   Sun,
   Moon,
   Clock,
+  Sparkles,
 } from "lucide-react";
 import { getPublicResumeUrl, resolvePublicResumeUrl } from "@/lib/resume";
 import { playHoverSound } from "@/lib/sounds";
@@ -148,6 +149,16 @@ export default function Header() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-anand-ai"))}
+                aria-label="Open Anand AI"
+                className="h-9 px-2.5 rounded-xl border border-blue-200 dark:border-cyan-400/30 bg-blue-50/90 dark:bg-cyan-500/10 text-blue-700 dark:text-cyan-200 flex items-center gap-1 text-[11px] font-semibold"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>AI</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={cycleMode}
                 title={themeTitle}
                 aria-label="Toggle color theme"
@@ -218,6 +229,16 @@ export default function Header() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-anand-ai"))}
+                onMouseEnter={playHoverSound}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-blue-200 dark:border-cyan-400/30 bg-blue-50/90 dark:bg-cyan-500/10 text-blue-700 dark:text-cyan-200 hover:bg-blue-100 dark:hover:bg-cyan-500/20 text-xs font-semibold transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Ask AI</span>
+              </button>
+
               <button
                 type="button"
                 onClick={cycleMode}
