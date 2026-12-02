@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Trophy, ServerCog, ArrowUpRight, Award, GitBranch } from "lucide-react";
-import SpotlightCard from "@/components/ui/SpotlightCard";
+import HolographicCard from "@/components/ui/HolographicCard";
 import { ACHIEVEMENTS_DATA } from "@/data/portfolioData";
 
 export default function AchievementsSection() {
@@ -39,10 +39,16 @@ export default function AchievementsSection() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: idx * 0.08 }}
               >
-                <SpotlightCard className="p-6 h-full flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-start justify-between gap-4 mb-4">
-                      <div className={`w-11 h-11 rounded-xl border flex items-center justify-center ${badgeStyle}`}>
+                <HolographicCard
+                  variant={isGold ? "gold" : "cyan"}
+                  className="p-6 h-full flex flex-col justify-between"
+                >
+                  <div style={{ transformStyle: "preserve-3d" }}>
+                    <div
+                      style={{ transform: "translateZ(26px)" }}
+                      className="flex items-start justify-between gap-4 mb-4"
+                    >
+                      <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shadow-sm ${badgeStyle}`}>
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="text-right">
@@ -59,15 +65,24 @@ export default function AchievementsSection() {
                       </div>
                     </div>
 
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">
+                    <h3
+                      style={{ transform: "translateZ(18px)" }}
+                      className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2"
+                    >
                       {item.title}
                     </h3>
-                    <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
+                    <p
+                      style={{ transform: "translateZ(10px)" }}
+                      className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed mb-4"
+                    >
                       {item.description}
                     </p>
 
                     {isGold ? (
-                      <div className="rounded-xl bg-slate-100/80 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+                      <div
+                        style={{ transform: "translateZ(16px)" }}
+                        className="rounded-xl bg-slate-100/85 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 p-3 space-y-2"
+                      >
                         <div className="flex items-center justify-between font-mono text-[11px]">
                           <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-semibold">
                             <Award className="w-3.5 h-3.5" />
@@ -94,7 +109,10 @@ export default function AchievementsSection() {
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-xl bg-slate-100/80 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+                      <div
+                        style={{ transform: "translateZ(16px)" }}
+                        className="rounded-xl bg-slate-100/85 dark:bg-[#070d1c] border border-slate-200 dark:border-slate-800 p-3 space-y-2"
+                      >
                         <div className="flex items-center justify-between font-mono text-[11px]">
                           <span className="inline-flex items-center gap-1.5 text-blue-700 dark:text-cyan-300 font-semibold">
                             <GitBranch className="w-3.5 h-3.5" />
@@ -131,7 +149,7 @@ export default function AchievementsSection() {
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   </div>
-                </SpotlightCard>
+                </HolographicCard>
               </motion.div>
             );
           })}

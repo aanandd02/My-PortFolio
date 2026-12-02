@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Database, ShieldCheck, Sparkles, MapPin, GraduationCap } from "lucide-react";
 import HeroImg from "@/assets/images/Anand.jpg";
 import SpotlightCard from "@/components/ui/SpotlightCard";
+import HolographicCard from "@/components/ui/HolographicCard";
 import { PROFILE } from "@/data/portfolioData";
 
 const PILLARS = [
@@ -46,16 +47,19 @@ export default function About() {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          {/* Portrait Frame */}
+          {/* 3D Holographic Multi-Layer Z-Depth Portrait */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="lg:col-span-4 mx-auto w-full max-w-[270px]"
+            className="lg:col-span-4 mx-auto w-full max-w-[275px]"
           >
-            <SpotlightCard className="p-2.5">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-900">
+            <HolographicCard className="p-2.5">
+              <div
+                style={{ transform: "translateZ(12px)", transformStyle: "preserve-3d" }}
+                className="relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-900"
+              >
                 <img
                   src={HeroImg}
                   alt="Portrait of Anand Shukla"
@@ -63,10 +67,15 @@ export default function About() {
                   height={1432}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
-                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-col gap-0.5">
+
+                {/* Floating Z-Depth Badge Layer */}
+                <div
+                  style={{ transform: "translateZ(34px)" }}
+                  className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-col gap-0.5 rounded-lg bg-slate-950/55 backdrop-blur-md border border-white/15 px-3 py-2 shadow-lg"
+                >
                   <span className="font-display font-bold text-white text-sm">
                     {PROFILE.name}
                   </span>
@@ -81,7 +90,7 @@ export default function About() {
                   </div>
                 </div>
               </div>
-            </SpotlightCard>
+            </HolographicCard>
           </motion.div>
 
           {/* Summary & 3 Pillars */}

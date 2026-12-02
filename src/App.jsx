@@ -7,6 +7,7 @@ import Header from "./pages/Header/Header";
 import Hero from "./pages/Hero/Hero";
 import About from "./pages/About/About";
 import PortfolioChatbot from "./components/PortfolioChatbot";
+import BootIntro from "./components/BootIntro";
 import Meteors from "./components/ui/meteors";
 import CursorGlow from "./components/ui/CursorGlow";
 import AmbientCanvas from "./components/three/AmbientCanvas";
@@ -50,6 +51,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <ToastProvider>
+        <BootIntro />
         <div className="min-h-screen text-slate-900 dark:text-slate-100 relative transition-colors duration-300">
           {/* Subtle architectural grid, ambient 3D particles & interactive cursor glow */}
           <div className="fixed inset-0 pointer-events-none z-0 vip-grid-bg opacity-70" />

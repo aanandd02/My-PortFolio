@@ -1,14 +1,16 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   ContactShadows,
   Environment,
   Float,
   Lightformer,
+  MeshTransmissionMaterial,
   OrbitControls,
   Sparkles,
   Stars,
 } from "@react-three/drei";
+import * as THREE from "three";
 import { useThemeMode } from "@/context/ThemeContext";
 
 class WebGLErrorBoundary extends Component {
@@ -32,7 +34,7 @@ function StudioEnvironment({ isDark }) {
     <Environment resolution={256} frames={1}>
       <Lightformer
         form="ring"
-        intensity={isDark ? 3.5 : 4.2}
+        intensity={isDark ? 3.8 : 4.4}
         color={isDark ? "#38bdf8" : "#ffffff"}
         scale={10}
         position={[0, 5, 5]}
@@ -40,7 +42,7 @@ function StudioEnvironment({ isDark }) {
       />
       <Lightformer
         form="rect"
-        intensity={isDark ? 2.8 : 3.5}
+        intensity={isDark ? 2.8 : 3.6}
         color={isDark ? "#34d399" : "#93c5fd"}
         scale={[10, 4, 1]}
         position={[-6, 2, 4]}
@@ -48,7 +50,7 @@ function StudioEnvironment({ isDark }) {
       />
       <Lightformer
         form="rect"
-        intensity={isDark ? 2.4 : 3.2}
+        intensity={isDark ? 2.6 : 3.4}
         color={isDark ? "#fbbf24" : "#67e8f9"}
         scale={[10, 4, 1]}
         position={[6, -2, 4]}
@@ -56,7 +58,7 @@ function StudioEnvironment({ isDark }) {
       />
       <Lightformer
         form="circle"
-        intensity={isDark ? 2.0 : 3.8}
+        intensity={isDark ? 2.2 : 3.8}
         color="#ffffff"
         scale={8}
         position={[0, -6, 2]}
@@ -66,19 +68,48 @@ function StudioEnvironment({ isDark }) {
   );
 }
 
+function ScrollCameraRig() {
+  const { camera } = useThree();
+  const scrollTarget = useRef(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const vh = window.innerHeight || 800;
+      scrollTarget.current = Math.min(Math.max(window.scrollY / vh, 0), 1.2);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useFrame(() => {
+    const s = scrollTarget.current;
+    // Smoothly pull back and tilt camera as the user scrolls
+    const targetZ = 5.0 + s * 1.35;
+    const targetY = 0.25 + s * 0.55;
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.06);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.06);
+  });
+
+  return null;
+}
+
 function DataReactorCore({ isDark }) {
+  const rootRef = useRef(null);
   const coreRef = useRef(null);
+  const glassRef = useRef(null);
   const outerShellRef = useRef(null);
   const ring1Ref = useRef(null);
   const ring2Ref = useRef(null);
   const ring3Ref = useRef(null);
   const clusterRef = useRef(null);
+  const [hoveredSat, setHoveredSat] = useState(null);
 
   const satellites = useMemo(() => {
     const count = 10;
     return Array.from({ length: count }, (_, i) => {
       const angle = (i / count) * Math.PI * 2;
-      const radius = 1.98 + (i % 2) * 0.22;
+      const radius = 2.02 + (i % 2) * 0.22;
       return {
         pos: [
           Math.cos(angle) * radius,
@@ -98,16 +129,32 @@ function DataReactorCore({ isDark }) {
             ? "#fbbf24"
             : "#f59e0b",
         isCube: i % 2 === 0,
-        size: i % 2 === 0 ? 0.11 : 0.095,
+        size: i % 2 === 0 ? 0.115 : 0.095,
       };
     });
   }, [isDark]);
 
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
+    const scrollProgress = Math.min(
+      (typeof window !== "undefined" ? window.scrollY : 0) / 700,
+      1.2
+    );
+
+    if (rootRef.current) {
+      rootRef.current.rotation.z = THREE.MathUtils.lerp(
+        rootRef.current.rotation.z,
+        scrollProgress * 0.22,
+        0.05
+      );
+    }
     if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.28;
-      coreRef.current.rotation.x = Math.sin(t * 0.5) * 0.16;
+      coreRef.current.rotation.y += delta * 0.32;
+      coreRef.current.rotation.x = Math.sin(t * 0.5) * 0.18;
+    }
+    if (glassRef.current) {
+      glassRef.current.rotation.y -= delta * 0.18;
+      glassRef.current.rotation.x += delta * 0.1;
     }
     if (outerShellRef.current) {
       outerShellRef.current.rotation.y -= delta * 0.16;
@@ -122,7 +169,7 @@ function DataReactorCore({ isDark }) {
       ring3Ref.current.rotation.x += delta * 0.24;
       ring3Ref.current.rotation.y -= delta * 0.22;
     }
-    if (clusterRef.current) clusterRef.current.rotation.y += delta * 0.3;
+    if (clusterRef.current) clusterRef.current.rotation.y += delta * 0.28;
   });
 
   const primaryColor = isDark ? "#38bdf8" : "#2563eb";
@@ -131,40 +178,58 @@ function DataReactorCore({ isDark }) {
 
   return (
     <Float speed={1.5} rotationIntensity={0.22} floatIntensity={0.35}>
-      <group scale={1.06}>
-        {/* Iridescent Studio-Lit Core TorusKnot */}
+      <group ref={rootRef} scale={1.06}>
+        {/* Inner Glowing Metallic TorusKnot */}
         <mesh ref={coreRef}>
-          <torusKnotGeometry args={[0.64, 0.21, 180, 32]} />
+          <torusKnotGeometry args={[0.56, 0.18, 160, 28]} />
           <meshPhysicalMaterial
-            color={isDark ? "#0ea5e9" : "#3b82f6"}
-            emissive={isDark ? "#0284c7" : "#2563eb"}
-            emissiveIntensity={isDark ? 0.28 : 0.18}
-            metalness={0.78}
+            color={isDark ? "#0ea5e9" : "#2563eb"}
+            emissive={isDark ? "#0284c7" : "#1d4ed8"}
+            emissiveIntensity={isDark ? 0.42 : 0.26}
+            metalness={0.82}
             roughness={0.12}
             clearcoat={1}
-            clearcoatRoughness={0.08}
-            iridescence={0.85}
+            iridescence={0.9}
             iridescenceIOR={1.35}
-            envMapIntensity={isDark ? 1.5 : 1.8}
+            envMapIntensity={1.6}
+          />
+        </mesh>
+
+        {/* Real Refractive 3D Glass Crystal Shell */}
+        <mesh ref={glassRef}>
+          <icosahedronGeometry args={[1.05, 1]} />
+          <MeshTransmissionMaterial
+            samples={6}
+            resolution={256}
+            transmission={0.92}
+            thickness={0.45}
+            roughness={0.07}
+            ior={1.35}
+            chromaticAberration={0.06}
+            anisotropy={0.15}
+            distortion={0.16}
+            distortionScale={0.25}
+            temporalDistortion={0.12}
+            color={isDark ? "#e0f2fe" : "#eff6ff"}
           />
         </mesh>
 
         {/* Geodesic Wireframe Lattice */}
         <mesh ref={outerShellRef}>
-          <icosahedronGeometry args={[1.36, 1]} />
+          <icosahedronGeometry args={[1.4, 1]} />
           <meshStandardMaterial
             color={primaryColor}
             emissive={primaryColor}
             emissiveIntensity={isDark ? 0.4 : 0.25}
             wireframe
             transparent
-            opacity={isDark ? 0.35 : 0.32}
+            opacity={isDark ? 0.34 : 0.3}
           />
         </mesh>
 
         {/* Orbital Ring 1 */}
         <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0.25, 0]}>
-          <torusGeometry args={[1.78, 0.02, 16, 120]} />
+          <torusGeometry args={[1.8, 0.02, 16, 120]} />
           <meshStandardMaterial
             color={primaryColor}
             emissive={primaryColor}
@@ -176,7 +241,7 @@ function DataReactorCore({ isDark }) {
 
         {/* Orbital Ring 2 */}
         <mesh ref={ring2Ref} rotation={[-Math.PI / 4, 0.6, 0]}>
-          <torusGeometry args={[1.95, 0.015, 16, 120]} />
+          <torusGeometry args={[1.96, 0.015, 16, 120]} />
           <meshStandardMaterial
             color={secondaryColor}
             emissive={secondaryColor}
@@ -188,7 +253,7 @@ function DataReactorCore({ isDark }) {
 
         {/* Orbital Ring 3 */}
         <mesh ref={ring3Ref} rotation={[0.4, -0.7, Math.PI / 5]}>
-          <torusGeometry args={[1.54, 0.012, 16, 96]} />
+          <torusGeometry args={[1.56, 0.012, 16, 96]} />
           <meshStandardMaterial
             color={accentColor}
             emissive={accentColor}
@@ -198,25 +263,38 @@ function DataReactorCore({ isDark }) {
           />
         </mesh>
 
-        {/* Orbiting 3D Data Nodes */}
+        {/* Orbiting Interactive 3D Data Nodes */}
         <group ref={clusterRef}>
-          {satellites.map((sat, idx) => (
-            <mesh key={idx} position={sat.pos} rotation={[idx, idx * 0.5, 0]}>
-              {sat.isCube ? (
-                <boxGeometry args={[sat.size, sat.size, sat.size]} />
-              ) : (
-                <octahedronGeometry args={[sat.size, 0]} />
-              )}
-              <meshPhysicalMaterial
-                color={sat.color}
-                emissive={sat.color}
-                emissiveIntensity={isDark ? 0.75 : 0.35}
-                metalness={0.65}
-                roughness={0.18}
-                clearcoat={0.9}
-              />
-            </mesh>
-          ))}
+          {satellites.map((sat, idx) => {
+            const isHovered = hoveredSat === idx;
+            return (
+              <mesh
+                key={idx}
+                position={sat.pos}
+                rotation={[idx, idx * 0.5, 0]}
+                scale={isHovered ? 1.55 : 1}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  setHoveredSat(idx);
+                }}
+                onPointerOut={() => setHoveredSat(null)}
+              >
+                {sat.isCube ? (
+                  <boxGeometry args={[sat.size, sat.size, sat.size]} />
+                ) : (
+                  <octahedronGeometry args={[sat.size, 0]} />
+                )}
+                <meshPhysicalMaterial
+                  color={sat.color}
+                  emissive={sat.color}
+                  emissiveIntensity={isHovered ? 1.8 : isDark ? 0.8 : 0.35}
+                  metalness={0.65}
+                  roughness={0.18}
+                  clearcoat={0.9}
+                />
+              </mesh>
+            );
+          })}
         </group>
 
         <Sparkles
@@ -268,13 +346,14 @@ export default function HeroPipeline3D() {
           camera={{ position: [0, 0.25, 5.0], fov: 42 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         >
-          <ambientLight intensity={isDark ? 0.35 : 0.65} />
-          <directionalLight position={[4, 6, 5]} intensity={isDark ? 2.2 : 2.8} color="#ffffff" />
+          <ambientLight intensity={isDark ? 0.4 : 0.7} />
+          <directionalLight position={[4, 6, 5]} intensity={isDark ? 2.3 : 2.9} color="#ffffff" />
           <pointLight position={[5, 4, 4]} intensity={2.0} color={isDark ? "#22d3ee" : "#3b82f6"} />
           <pointLight position={[-5, -4, 3]} intensity={1.6} color={isDark ? "#34d399" : "#10b981"} />
 
           <Suspense fallback={null}>
             <StudioEnvironment isDark={isDark} />
+            <ScrollCameraRig />
             {isDark && (
               <Stars radius={28} depth={16} count={320} factor={2.1} saturation={0.3} fade speed={0.5} />
             )}
