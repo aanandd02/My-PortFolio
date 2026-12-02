@@ -111,7 +111,7 @@ const SKILL_CATEGORIES = [
 
 export default function SkillsSection() {
   return (
-    <section className="relative py-20 px-4 sm:px-6 overflow-hidden w-full">
+    <section className="relative py-14 md:py-16 px-4 sm:px-6 overflow-hidden w-full">
       <div className="container mx-auto max-w-6xl relative z-10">
         {/* Header + 3D Tech Cloud */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 mb-8">
@@ -207,13 +207,15 @@ export default function SkillsSection() {
 
                   <div className="flex flex-wrap gap-1.5">
                     {category.skills.map((skill) => (
-                      <span
+                      <motion.span
                         key={skill.name}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-[#070d1c]/80 border border-slate-200 dark:border-slate-800 hover:border-blue-400/50 dark:hover:border-cyan-400/35 text-slate-800 dark:text-slate-200 text-xs font-medium transition-colors"
+                        whileHover={{ y: -2, scale: 1.04 }}
+                        transition={{ type: "spring", stiffness: 360, damping: 20 }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-[#070d1c]/80 border border-slate-200 dark:border-slate-800 hover:border-blue-400/60 dark:hover:border-cyan-400/45 text-slate-800 dark:text-slate-200 text-xs font-medium transition-colors cursor-default shadow-sm"
                       >
                         {skill.icon}
                         <span>{skill.name}</span>
-                      </span>
+                      </motion.span>
                     ))}
                   </div>
                 </SpotlightCard>

@@ -27,7 +27,7 @@ const PILLARS = [
 
 export default function About() {
   return (
-    <section className="py-20 px-4 sm:px-6 relative overflow-hidden w-full">
+    <section className="py-14 md:py-16 px-4 sm:px-6 relative overflow-hidden w-full">
       <div className="container mx-auto max-w-6xl relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

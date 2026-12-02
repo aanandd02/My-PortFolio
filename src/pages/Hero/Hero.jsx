@@ -14,6 +14,7 @@ import {
   Database,
   Workflow,
   ChevronDown,
+  Sparkles,
 } from "lucide-react";
 import { FlipWords } from "@/components/ui/flip-words";
 import { PROFILE } from "@/data/portfolioData";
@@ -30,6 +31,23 @@ const PYTHON_CODE = `class DataEngineerProfile:
 
     def validate_pipeline(self, aws_src, yb_target):
         return self.reconcile(aws_src, yb_target, strict=True)`;
+
+const MARQUEE_ITEMS = [
+  "Python",
+  "SQL",
+  "YugabyteDB",
+  "PostgreSQL",
+  "AWS S3",
+  "AWS SQS",
+  "AWS Lambda",
+  "FastAPI",
+  "LangGraph",
+  "Qdrant",
+  "Elasticsearch",
+  "Redis & Celery",
+  "Docker",
+  "Data Reconciliation",
+];
 
 export default function Hero() {
   const [resumeUrl, setResumeUrl] = useState(() => getPublicResumeUrl());
@@ -58,15 +76,15 @@ export default function Hero() {
   };
 
   return (
-    <section className="relative flex flex-col justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-10 w-full overflow-hidden">
+    <section className="relative min-h-[100dvh] flex flex-col justify-between px-4 sm:px-6 lg:px-8 pt-20 pb-5 w-full overflow-hidden">
       {/* Ambient Radial Spotlights */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-blue-500/[0.09] dark:bg-cyan-500/12 blur-[120px]" />
-        <div className="absolute bottom-0 right-0 w-[420px] h-[420px] rounded-full bg-emerald-500/[0.08] dark:bg-emerald-500/10 blur-[130px]" />
+        <div className="absolute -top-24 -left-24 w-[460px] h-[460px] rounded-full bg-blue-500/[0.09] dark:bg-cyan-500/12 blur-[120px]" />
+        <div className="absolute bottom-0 right-0 w-[460px] h-[460px] rounded-full bg-emerald-500/[0.08] dark:bg-emerald-500/10 blur-[130px]" />
       </div>
 
-      <div className="container mx-auto max-w-6xl relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="container mx-auto max-w-7xl relative z-10 my-auto py-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center">
           {/* Left Column: Executive Intro */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -75,7 +93,10 @@ export default function Hero() {
             className="lg:col-span-6 space-y-4"
           >
             {/* Live Role Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel">
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel cursor-default"
+            >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 dark:bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-emerald-400" />
@@ -83,90 +104,102 @@ export default function Hero() {
               <span className="font-mono text-[11px] sm:text-xs text-blue-700 dark:text-cyan-200 tracking-wide font-semibold">
                 {PROFILE.headline}
               </span>
-            </div>
+            </motion.div>
 
             {/* Hero Heading */}
             <div className="space-y-1.5">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                 Mirzapur, India • IIIT Nagpur &apos;26
               </p>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight leading-[1.08] text-slate-900 dark:text-white">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[50px] font-bold tracking-tight leading-[1.06] text-slate-900 dark:text-white">
                 Anand <span className="gradient-text">Shukla</span>
               </h1>
             </div>
 
-            {/* FlipWords Role Switcher */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl glass-panel">
-              <span className="w-1 h-5 rounded-full bg-gradient-to-b from-blue-600 to-emerald-500 dark:from-cyan-400 dark:to-emerald-400" />
-              <FlipWords
-                words={PROFILE.roles}
-                duration={2600}
-                className="text-sm sm:text-base font-semibold text-blue-700 dark:text-cyan-300 !px-0"
-              />
+            {/* Tight FlipWords Role Switcher */}
+            <div>
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl glass-panel">
+                <span className="w-1 h-5 rounded-full bg-gradient-to-b from-blue-600 to-emerald-500 dark:from-cyan-400 dark:to-emerald-400" />
+                <FlipWords
+                  words={PROFILE.roles}
+                  duration={2600}
+                  className="text-sm sm:text-base font-semibold text-blue-700 dark:text-cyan-300"
+                />
+              </div>
             </div>
 
             {/* Summary */}
-            <p className="text-slate-600 dark:text-slate-300/90 text-sm leading-relaxed max-w-xl">
+            <p className="text-slate-600 dark:text-slate-300/90 text-sm sm:text-[15px] leading-relaxed max-w-xl">
               {PROFILE.summary}
             </p>
 
             {/* CTA & Social Action Row */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <a
+              <motion.a
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onMouseEnter={playHoverSound}
-                className="group inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-600 to-emerald-600 dark:from-cyan-400 dark:via-teal-400 dark:to-emerald-400 text-white dark:text-[#04070f] font-bold text-xs sm:text-sm tracking-wide shadow-[0_8px_24px_rgba(37,99,235,0.22)] dark:shadow-[0_8px_24px_rgba(34,211,238,0.25)] hover:-translate-y-0.5 transition-all"
+                className="group inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-600 to-emerald-600 dark:from-cyan-400 dark:via-teal-400 dark:to-emerald-400 text-white dark:text-[#04070f] font-bold text-xs sm:text-sm tracking-wide shadow-[0_8px_24px_rgba(37,99,235,0.22)] dark:shadow-[0_8px_24px_rgba(34,211,238,0.25)] transition-shadow"
               >
                 <FileText className="w-4 h-4" />
                 <span>View Resume</span>
                 <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 href={resumeUrl}
                 download="Anand_Shukla_Resume.pdf"
                 onMouseEnter={playHoverSound}
                 title="Download Resume PDF"
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl glass-panel text-blue-700 dark:text-cyan-200 hover:border-blue-400 dark:hover:border-cyan-400/60 text-xs sm:text-sm font-semibold transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-blue-700 dark:text-cyan-200 hover:border-blue-400 dark:hover:border-cyan-400/60 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>PDF</span>
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 href={PROFILE.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 onMouseEnter={playHoverSound}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-300 text-xs sm:text-sm font-semibold transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-300 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Linkedin className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
                 <span>LinkedIn</span>
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 href={PROFILE.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 onMouseEnter={playHoverSound}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs sm:text-sm font-semibold transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Github className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>GitHub</span>
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 href={PROFILE.links.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
                 onMouseEnter={playHoverSound}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel border-amber-500/30 text-amber-700 dark:text-amber-200 hover:border-amber-500/60 text-xs sm:text-sm font-semibold transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel border-amber-500/30 text-amber-700 dark:text-amber-200 hover:border-amber-500/60 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Trophy className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span>LeetCode 2006</span>
-              </a>
+              </motion.a>
             </div>
           </motion.div>
 
@@ -178,7 +211,7 @@ export default function Hero() {
             className="lg:col-span-6 space-y-3"
           >
             {/* 3D Canvas Stage */}
-            <div className="relative h-[220px] sm:h-[245px] w-full rounded-2xl overflow-hidden glass-panel border-blue-500/20 dark:border-cyan-500/25">
+            <div className="relative h-[245px] sm:h-[265px] w-full rounded-2xl overflow-hidden glass-panel border-blue-500/20 dark:border-cyan-500/25">
               <Suspense
                 fallback={
                   <div className="w-full h-full grid place-items-center font-mono text-xs text-blue-600 dark:text-cyan-300/70">
@@ -189,7 +222,7 @@ export default function Hero() {
                 <HeroPipeline3D />
               </Suspense>
 
-              <div className="pointer-events-none absolute top-2.5 left-3 flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/85 dark:bg-[#050816]/80 border border-slate-200 dark:border-cyan-400/30 backdrop-blur-md shadow-sm">
+              <div className="pointer-events-none absolute top-2.5 left-3 flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#050816]/85 border border-slate-200 dark:border-cyan-400/30 backdrop-blur-md shadow-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-cyan-400 animate-pulse" />
                 <span className="font-mono text-[10px] text-blue-700 dark:text-cyan-200 font-semibold">
                   3D DATA REACTOR • DRAG TO ORBIT
@@ -197,11 +230,11 @@ export default function Hero() {
               </div>
 
               <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/85 dark:bg-[#050816]/80 border border-emerald-500/30 font-mono text-[10px] text-emerald-700 dark:text-emerald-300 shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#050816]/85 border border-emerald-500/30 font-mono text-[10px] text-emerald-700 dark:text-emerald-300 shadow-sm">
                   <CheckCircle2 className="w-3 h-3" />
                   YugabyteDB ↔ AWS Verified
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/85 dark:bg-[#050816]/80 border border-blue-500/25 dark:border-cyan-400/30 font-mono text-[10px] text-blue-700 dark:text-cyan-200 shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#050816]/85 border border-blue-500/25 dark:border-cyan-400/30 font-mono text-[10px] text-blue-700 dark:text-cyan-200 shadow-sm">
                   <Workflow className="w-3 h-3" />
                   S3 • SQS • Lambda
                 </span>
@@ -209,7 +242,11 @@ export default function Hero() {
             </div>
 
             {/* Compact Python Terminal */}
-            <div className="rounded-xl glass-panel overflow-hidden">
+            <motion.div
+              whileHover={{ y: -2 }}
+              transition={{ type: "spring", stiffness: 300, damping: 24 }}
+              className="rounded-xl glass-panel overflow-hidden"
+            >
               <div className="flex items-center justify-between px-3.5 py-2 bg-slate-100/90 dark:bg-[#0a1224]/90 border-b border-slate-200 dark:border-slate-800/90">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-rose-400" />
@@ -228,7 +265,7 @@ export default function Hero() {
               <pre className="language-python">
                 <code className="language-python">{PYTHON_CODE}</code>
               </pre>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
 
@@ -237,7 +274,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.2 }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-7"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6"
         >
           {PROFILE.heroStats.map((stat, idx) => {
             const accentClass =
@@ -248,9 +285,11 @@ export default function Hero() {
                 : "text-blue-600 dark:text-cyan-300 border-blue-500/20 dark:border-cyan-400/20";
 
             return (
-              <div
+              <motion.div
                 key={idx}
-                className={`rounded-xl glass-panel px-4 py-3 border ${accentClass} hover:-translate-y-0.5 transition-transform`}
+                whileHover={{ y: -4, scale: 1.015 }}
+                transition={{ type: "spring", stiffness: 320, damping: 22 }}
+                className={`rounded-xl glass-panel glass-panel-hover px-4 py-3 border ${accentClass} cursor-default`}
               >
                 <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {stat.label}
@@ -259,17 +298,33 @@ export default function Hero() {
                   {stat.value}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">{stat.sub}</p>
-              </div>
+              </motion.div>
             );
           })}
         </motion.div>
+      </div>
 
-        {/* Subtle Scroll Cue */}
-        <div className="mt-6 flex justify-center">
+      {/* Bottom Live Tech Ticker + Scroll Cue (fills bottom cleanly!) */}
+      <div className="container mx-auto max-w-7xl relative z-10 space-y-3 pt-2">
+        <div className="relative overflow-hidden rounded-xl glass-panel py-2.5 px-3 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="animate-marquee gap-4 items-center">
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+              <span
+                key={`${item}-${idx}`}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-100/90 dark:bg-[#0a1224] border border-slate-200 dark:border-slate-800 font-mono text-[11px] text-slate-700 dark:text-slate-300 whitespace-nowrap"
+              >
+                <Sparkles className="w-3 h-3 text-blue-600 dark:text-cyan-400" />
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex justify-center">
           <button
             type="button"
             onClick={scrollToAbout}
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-slate-400 hover:text-blue-600 dark:hover:text-cyan-300 transition-colors"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-cyan-300 transition-colors"
           >
             <span>Explore Profile</span>
             <ChevronDown className="w-3.5 h-3.5 animate-bounce" />

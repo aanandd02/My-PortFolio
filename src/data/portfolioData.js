@@ -99,18 +99,38 @@ export const EXPERIENCE_DATA = [
   },
 ];
 
-export const EDUCATION_DATA = {
-  institution: "Indian Institute of Information Technology Nagpur",
-  degree: "Bachelor of Technology in Electronics and Communication Engineering",
-  period: "Nov 2022 – Jun 2026",
-  location: "Nagpur, Maharashtra",
-  coursework: [
-    "Database Management Systems",
-    "Data Structures and Algorithms",
-    "Operating Systems",
-    "Computer Networks",
-  ],
-};
+export const EDUCATION_DATA = [
+  {
+    institution: "Indian Institute of Information Technology Nagpur",
+    degree: "Bachelor of Technology in Electronics and Communication Engineering",
+    period: "Nov 2022 – Jun 2026",
+    location: "Nagpur, Maharashtra",
+    badge: "B.Tech • Class of 2026",
+    coursework: [
+      "Database Management Systems",
+      "Data Structures and Algorithms",
+      "Operating Systems",
+      "Computer Networks",
+    ],
+    wide: true,
+  },
+  {
+    institution: "SMT D Singh, Doorwani Nagar, Naini, Prayagraj, Uttar Pradesh",
+    degree: "Senior School Certificate (Class XII)",
+    period: "2022",
+    location: "Prayagraj, UP",
+    badge: "Science Stream",
+    description: "Completed Class 12th in Science Stream with Mathematics, Physics & Chemistry.",
+  },
+  {
+    institution: "SMT D Singh, Doorwani Nagar, Naini, Prayagraj, Uttar Pradesh",
+    degree: "Secondary School Certificate (Class X)",
+    period: "2020",
+    location: "Prayagraj, UP",
+    badge: "High School",
+    description: "Completed Class 10th with strong academic and analytical foundation.",
+  },
+];
 
 export const FLAGSHIP_PROJECTS = [
   {

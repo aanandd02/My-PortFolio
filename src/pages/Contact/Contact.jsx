@@ -104,7 +104,7 @@ export default function Contact() {
   ];
 
   return (
-    <section className="relative pt-20 pb-10 px-4 sm:px-6 overflow-hidden w-full">
+    <section className="relative pt-14 pb-10 md:pt-16 md:pb-12 px-4 sm:px-6 overflow-hidden w-full">
       <div className="container mx-auto max-w-6xl relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

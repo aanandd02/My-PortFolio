@@ -158,6 +158,7 @@ Technical Skills:
 Education:
 - Indian Institute of Information Technology Nagpur — B.Tech in Electronics and Communication Engineering (Nov 2022 – Jun 2026, Nagpur, Maharashtra).
 - Coursework: Database Management Systems, Data Structures and Algorithms, Operating Systems, Computer Networks.
+- Senior School Certificate (Class XII, 2022) & Secondary School Certificate (Class X, 2020) — SMT D Singh, Doorwani Nagar, Naini, Prayagraj, Uttar Pradesh.
 
 Achievements:
 - LeetCode Knight with a contest rating of 2006; ranked in the top 2.44% globally and solved 400+ problems across DSA (leetcode.com/u/aanandd02).

@@ -1,7 +1,10 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
+  ContactShadows,
+  Environment,
   Float,
+  Lightformer,
   OrbitControls,
   Sparkles,
   Stars,
@@ -24,6 +27,45 @@ class WebGLErrorBoundary extends Component {
   }
 }
 
+function StudioEnvironment({ isDark }) {
+  return (
+    <Environment resolution={256} frames={1}>
+      <Lightformer
+        form="ring"
+        intensity={isDark ? 3.5 : 4.2}
+        color={isDark ? "#38bdf8" : "#ffffff"}
+        scale={10}
+        position={[0, 5, 5]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="rect"
+        intensity={isDark ? 2.8 : 3.5}
+        color={isDark ? "#34d399" : "#93c5fd"}
+        scale={[10, 4, 1]}
+        position={[-6, 2, 4]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="rect"
+        intensity={isDark ? 2.4 : 3.2}
+        color={isDark ? "#fbbf24" : "#67e8f9"}
+        scale={[10, 4, 1]}
+        position={[6, -2, 4]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="circle"
+        intensity={isDark ? 2.0 : 3.8}
+        color="#ffffff"
+        scale={8}
+        position={[0, -6, 2]}
+        target={[0, 0, 0]}
+      />
+    </Environment>
+  );
+}
+
 function DataReactorCore({ isDark }) {
   const coreRef = useRef(null);
   const outerShellRef = useRef(null);
@@ -36,11 +78,11 @@ function DataReactorCore({ isDark }) {
     const count = 10;
     return Array.from({ length: count }, (_, i) => {
       const angle = (i / count) * Math.PI * 2;
-      const radius = 2.02 + (i % 2) * 0.24;
+      const radius = 1.98 + (i % 2) * 0.22;
       return {
         pos: [
           Math.cos(angle) * radius,
-          Math.sin(angle * 2) * 0.5,
+          Math.sin(angle * 2) * 0.45,
           Math.sin(angle) * radius,
         ],
         color:
@@ -51,12 +93,12 @@ function DataReactorCore({ isDark }) {
             : i % 3 === 1
             ? isDark
               ? "#34d399"
-              : "#059669"
+              : "#0d9488"
             : isDark
             ? "#fbbf24"
-            : "#d97706",
+            : "#f59e0b",
         isCube: i % 2 === 0,
-        size: i % 2 === 0 ? 0.11 : 0.09,
+        size: i % 2 === 0 ? 0.11 : 0.095,
       };
     });
   }, [isDark]);
@@ -64,92 +106,95 @@ function DataReactorCore({ isDark }) {
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
     if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.25;
-      coreRef.current.rotation.x = Math.sin(t * 0.45) * 0.18;
+      coreRef.current.rotation.y += delta * 0.28;
+      coreRef.current.rotation.x = Math.sin(t * 0.5) * 0.16;
     }
     if (outerShellRef.current) {
-      outerShellRef.current.rotation.y -= delta * 0.15;
+      outerShellRef.current.rotation.y -= delta * 0.16;
       outerShellRef.current.rotation.z += delta * 0.08;
     }
-    if (ring1Ref.current) ring1Ref.current.rotation.z += delta * 0.3;
+    if (ring1Ref.current) ring1Ref.current.rotation.z += delta * 0.32;
     if (ring2Ref.current) {
-      ring2Ref.current.rotation.z -= delta * 0.36;
-      ring2Ref.current.rotation.y += delta * 0.14;
+      ring2Ref.current.rotation.z -= delta * 0.38;
+      ring2Ref.current.rotation.y += delta * 0.15;
     }
     if (ring3Ref.current) {
-      ring3Ref.current.rotation.x += delta * 0.22;
-      ring3Ref.current.rotation.y -= delta * 0.2;
+      ring3Ref.current.rotation.x += delta * 0.24;
+      ring3Ref.current.rotation.y -= delta * 0.22;
     }
-    if (clusterRef.current) clusterRef.current.rotation.y += delta * 0.28;
+    if (clusterRef.current) clusterRef.current.rotation.y += delta * 0.3;
   });
 
   const primaryColor = isDark ? "#38bdf8" : "#2563eb";
   const secondaryColor = isDark ? "#34d399" : "#0d9488";
-  const accentColor = isDark ? "#fbbf24" : "#d97706";
+  const accentColor = isDark ? "#fbbf24" : "#f59e0b";
 
   return (
-    <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.35}>
-      <group scale={1.02}>
-        {/* Studio-lit Metallic Core TorusKnot */}
+    <Float speed={1.5} rotationIntensity={0.22} floatIntensity={0.35}>
+      <group scale={1.06}>
+        {/* Iridescent Studio-Lit Core TorusKnot */}
         <mesh ref={coreRef}>
-          <torusKnotGeometry args={[0.64, 0.2, 160, 28]} />
+          <torusKnotGeometry args={[0.64, 0.21, 180, 32]} />
           <meshPhysicalMaterial
-            color={isDark ? "#0284c7" : "#1d4ed8"}
-            emissive={isDark ? "#0369a1" : "#1e40af"}
-            emissiveIntensity={isDark ? 0.24 : 0.12}
-            metalness={0.88}
-            roughness={0.14}
+            color={isDark ? "#0ea5e9" : "#3b82f6"}
+            emissive={isDark ? "#0284c7" : "#2563eb"}
+            emissiveIntensity={isDark ? 0.28 : 0.18}
+            metalness={0.78}
+            roughness={0.12}
             clearcoat={1}
-            clearcoatRoughness={0.1}
+            clearcoatRoughness={0.08}
+            iridescence={0.85}
+            iridescenceIOR={1.35}
+            envMapIntensity={isDark ? 1.5 : 1.8}
           />
         </mesh>
 
         {/* Geodesic Wireframe Lattice */}
         <mesh ref={outerShellRef}>
-          <icosahedronGeometry args={[1.38, 1]} />
+          <icosahedronGeometry args={[1.36, 1]} />
           <meshStandardMaterial
             color={primaryColor}
             emissive={primaryColor}
-            emissiveIntensity={isDark ? 0.35 : 0.15}
+            emissiveIntensity={isDark ? 0.4 : 0.25}
             wireframe
             transparent
-            opacity={isDark ? 0.32 : 0.28}
+            opacity={isDark ? 0.35 : 0.32}
           />
         </mesh>
 
         {/* Orbital Ring 1 */}
         <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0.25, 0]}>
-          <torusGeometry args={[1.82, 0.018, 16, 110]} />
+          <torusGeometry args={[1.78, 0.02, 16, 120]} />
           <meshStandardMaterial
             color={primaryColor}
             emissive={primaryColor}
-            emissiveIntensity={isDark ? 0.9 : 0.35}
-            metalness={0.8}
-            roughness={0.2}
+            emissiveIntensity={isDark ? 0.9 : 0.45}
+            metalness={0.85}
+            roughness={0.15}
           />
         </mesh>
 
         {/* Orbital Ring 2 */}
         <mesh ref={ring2Ref} rotation={[-Math.PI / 4, 0.6, 0]}>
-          <torusGeometry args={[1.98, 0.014, 16, 110]} />
+          <torusGeometry args={[1.95, 0.015, 16, 120]} />
           <meshStandardMaterial
             color={secondaryColor}
             emissive={secondaryColor}
-            emissiveIntensity={isDark ? 0.85 : 0.35}
-            metalness={0.8}
-            roughness={0.2}
+            emissiveIntensity={isDark ? 0.85 : 0.45}
+            metalness={0.85}
+            roughness={0.15}
           />
         </mesh>
 
         {/* Orbital Ring 3 */}
         <mesh ref={ring3Ref} rotation={[0.4, -0.7, Math.PI / 5]}>
-          <torusGeometry args={[1.56, 0.011, 16, 96]} />
+          <torusGeometry args={[1.54, 0.012, 16, 96]} />
           <meshStandardMaterial
             color={accentColor}
             emissive={accentColor}
-            emissiveIntensity={isDark ? 0.8 : 0.3}
+            emissiveIntensity={isDark ? 0.8 : 0.4}
             metalness={0.85}
-            roughness={0.2}
+            roughness={0.15}
           />
         </mesh>
 
@@ -162,21 +207,22 @@ function DataReactorCore({ isDark }) {
               ) : (
                 <octahedronGeometry args={[sat.size, 0]} />
               )}
-              <meshStandardMaterial
+              <meshPhysicalMaterial
                 color={sat.color}
                 emissive={sat.color}
-                emissiveIntensity={isDark ? 0.9 : 0.3}
-                metalness={0.75}
-                roughness={0.2}
+                emissiveIntensity={isDark ? 0.75 : 0.35}
+                metalness={0.65}
+                roughness={0.18}
+                clearcoat={0.9}
               />
             </mesh>
           ))}
         </group>
 
         <Sparkles
-          count={70}
-          scale={5.2}
-          size={isDark ? 2.1 : 1.7}
+          count={65}
+          scale={5.0}
+          size={isDark ? 2.1 : 1.6}
           speed={0.35}
           opacity={isDark ? 0.7 : 0.45}
           color={primaryColor}
@@ -219,35 +265,35 @@ export default function HeroPipeline3D() {
       <div className="w-full h-full cursor-grab active:cursor-grabbing">
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0.3, 5.1], fov: 43 }}
+          camera={{ position: [0, 0.25, 5.0], fov: 42 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         >
-          <hemisphereLight
-            intensity={isDark ? 0.55 : 0.9}
-            color={isDark ? "#93c5fd" : "#ffffff"}
-            groundColor={isDark ? "#0f172a" : "#cbd5e1"}
-          />
-          <directionalLight
-            position={[4, 6, 5]}
-            intensity={isDark ? 2.6 : 3.0}
-            color="#ffffff"
-          />
-          <pointLight position={[5, 4, 4]} intensity={2.2} color={isDark ? "#22d3ee" : "#3b82f6"} />
-          <pointLight position={[-5, -4, 3]} intensity={1.8} color={isDark ? "#34d399" : "#10b981"} />
-          <pointLight position={[0, -5, -4]} intensity={1.2} color="#f59e0b" />
+          <ambientLight intensity={isDark ? 0.35 : 0.65} />
+          <directionalLight position={[4, 6, 5]} intensity={isDark ? 2.2 : 2.8} color="#ffffff" />
+          <pointLight position={[5, 4, 4]} intensity={2.0} color={isDark ? "#22d3ee" : "#3b82f6"} />
+          <pointLight position={[-5, -4, 3]} intensity={1.6} color={isDark ? "#34d399" : "#10b981"} />
 
           <Suspense fallback={null}>
+            <StudioEnvironment isDark={isDark} />
             {isDark && (
-              <Stars radius={28} depth={16} count={360} factor={2.2} saturation={0.3} fade speed={0.6} />
+              <Stars radius={28} depth={16} count={320} factor={2.1} saturation={0.3} fade speed={0.5} />
             )}
             <DataReactorCore isDark={isDark} />
+            <ContactShadows
+              position={[0, -2.0, 0]}
+              opacity={isDark ? 0.35 : 0.22}
+              scale={8}
+              blur={2.4}
+              far={4}
+              color={isDark ? "#020617" : "#1e3a8a"}
+            />
             <OrbitControls
               enableZoom={false}
               enablePan={false}
               enableDamping
               dampingFactor={0.05}
               autoRotate
-              autoRotateSpeed={1.05}
+              autoRotateSpeed={1.15}
             />
           </Suspense>
         </Canvas>

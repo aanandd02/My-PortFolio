@@ -7,6 +7,7 @@ import Hero from "./pages/Hero/Hero";
 import About from "./pages/About/About";
 import PortfolioChatbot from "./components/PortfolioChatbot";
 import Meteors from "./components/ui/meteors";
+import CursorGlow from "./components/ui/CursorGlow";
 import AmbientCanvas from "./components/three/AmbientCanvas";
 
 const Skills = lazy(() => import("./pages/Skills/Skills"));
@@ -48,54 +49,69 @@ export default function App() {
   return (
     <ThemeProvider>
       <div className="min-h-screen text-slate-900 dark:text-slate-100 relative transition-colors duration-300">
-        {/* Subtle architectural grid & ambient canvas */}
+        {/* Subtle architectural grid, ambient 3D particles & interactive cursor glow */}
         <div className="fixed inset-0 pointer-events-none z-0 vip-grid-bg opacity-70" />
         <AmbientCanvas />
+        <CursorGlow />
         <GlobalMeteors />
 
         <div className="relative z-20">
           <Header />
 
-          {/* Each top-level section owns its own full viewport cleanly */}
-          <div id="home" className="min-h-[100dvh] flex flex-col justify-center">
+          {/* Dedicated full-screen Hero so nothing peeks from About */}
+          <div id="home">
             <Hero />
           </div>
 
-          <div id="about" className="min-h-[100dvh] flex flex-col justify-center scroll-mt-0 cv-auto">
+          <SectionDivider />
+
+          <div id="about" className="scroll-mt-20 cv-auto">
             <About />
           </div>
 
-          <div id="skills" className="min-h-[100dvh] flex flex-col justify-center scroll-mt-0 cv-auto">
+          <SectionDivider />
+
+          <div id="skills" className="scroll-mt-20 cv-auto">
             <Suspense fallback={<SectionFallback label="Loading skills stack..." />}>
               <Skills />
             </Suspense>
           </div>
 
-          <div id="experience" className="min-h-[100dvh] flex flex-col justify-center scroll-mt-0 cv-auto">
+          <SectionDivider />
+
+          <div id="experience" className="scroll-mt-20 cv-auto">
             <Suspense fallback={<SectionFallback label="Loading career timeline..." />}>
               <Experience />
             </Suspense>
           </div>
 
-          <div id="education" className="min-h-[100dvh] flex flex-col justify-center scroll-mt-0 cv-auto">
+          <SectionDivider />
+
+          <div id="education" className="scroll-mt-20 cv-auto">
             <Suspense fallback={<SectionFallback label="Loading education..." />}>
               <Education />
             </Suspense>
           </div>
 
-          <div id="projects" className="min-h-[100dvh] flex flex-col justify-center scroll-mt-0 cv-auto">
+          <SectionDivider />
+
+          <div id="projects" className="scroll-mt-20 cv-auto">
             <Suspense fallback={<SectionFallback label="Loading projects..." />}>
               <Projects />
             </Suspense>
           </div>
 
-          <div id="achievements" className="min-h-[100dvh] flex flex-col justify-center scroll-mt-0 cv-auto">
+          <SectionDivider />
+
+          <div id="achievements" className="scroll-mt-20 cv-auto">
             <Suspense fallback={<SectionFallback label="Loading achievements..." />}>
               <Achievements />
             </Suspense>
           </div>
 
-          <div id="contact" className="min-h-[100dvh] flex flex-col justify-center scroll-mt-0 cv-auto">
+          <SectionDivider />
+
+          <div id="contact" className="scroll-mt-20 cv-auto">
             <Suspense fallback={<SectionFallback label="Loading contact..." />}>
               <Contact />
             </Suspense>
@@ -108,9 +124,17 @@ export default function App() {
   );
 }
 
+function SectionDivider() {
+  return (
+    <div className="container mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-300/70 dark:via-slate-700/60 to-transparent" />
+    </div>
+  );
+}
+
 function SectionFallback({ label }) {
   return (
-    <div className="min-h-[100dvh] grid place-items-center text-blue-600/70 dark:text-cyan-300/60 font-mono text-xs tracking-widest uppercase">
+    <div className="min-h-[45vh] grid place-items-center text-blue-600/70 dark:text-cyan-300/60 font-mono text-xs tracking-widest uppercase">
       {label}
     </div>
   );

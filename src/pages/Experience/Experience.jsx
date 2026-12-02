@@ -5,7 +5,7 @@ import { EXPERIENCE_DATA } from "@/data/portfolioData";
 
 export default function ExperienceSection() {
   return (
-    <section className="relative py-20 px-4 sm:px-6 overflow-hidden w-full">
+    <section className="relative py-14 md:py-16 px-4 sm:px-6 overflow-hidden w-full">
       <div className="container mx-auto max-w-6xl relative z-10">
         {/* Header */}
         <motion.div

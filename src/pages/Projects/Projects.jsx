@@ -26,7 +26,7 @@ export default function Projects() {
   const showShipped = activeTab === "all" || activeTab === "shipped";
 
   return (
-    <section className="relative py-20 px-4 sm:px-6 overflow-hidden w-full">
+    <section className="relative py-14 md:py-16 px-4 sm:px-6 overflow-hidden w-full">
       <div className="container mx-auto max-w-6xl relative z-10">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6 md:mb-8">
