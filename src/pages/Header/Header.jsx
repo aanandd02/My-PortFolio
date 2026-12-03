@@ -44,24 +44,56 @@ export default function Header() {
     const sections = NAV_LINKS.map(({ id }) => document.getElementById(id)).filter(Boolean);
     if (!sections.length) return undefined;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveLink(visible[0].target.id);
-        }
-      },
-      {
-        root: null,
-        rootMargin: "-35% 0px -45% 0px",
-        threshold: [0.15, 0.35, 0.6],
-      }
-    );
+    let rafId = null;
 
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    const updateActiveSection = () => {
+      rafId = null;
+
+      // Activate last section when scrolled to the bottom of the page
+      const docEl = document.documentElement;
+      if (window.innerHeight + window.scrollY >= docEl.scrollHeight - 24) {
+        const lastId = sections[sections.length - 1].id;
+        setActiveLink((prev) => (prev === lastId ? prev : lastId));
+        return;
+      }
+
+      // Use a viewport probe line below the fixed navbar so tall sections (like Projects)
+      // still activate reliably regardless of their total height.
+      const triggerY = Math.min(340, Math.max(140, window.innerHeight * 0.35));
+      let currentId = sections[0].id;
+
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= triggerY) {
+          currentId = section.id;
+        } else {
+          break;
+        }
+      }
+
+      setActiveLink((prev) => (prev === currentId ? prev : currentId));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleUpdate) : null;
+    if (resizeObserver) {
+      resizeObserver.observe(document.body);
+    }
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      resizeObserver?.disconnect();
+    };
   }, []);
 
   useEffect(() => {
