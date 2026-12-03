@@ -156,9 +156,9 @@ export default function SkillsSection() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="lg:col-span-5 flex justify-center lg:justify-end"
+            className="lg:col-span-5 flex justify-center lg:justify-end w-full"
           >
-            <LazySection minHeight="190px" rootMargin="120px 0px">
+            <LazySection minHeight="280px" rootMargin="120px 0px" className="w-full flex justify-center lg:justify-end">
               <Suspense
                 fallback={
                   <div className="h-[200px] w-[200px] grid place-items-center font-mono text-xs text-blue-600 dark:text-cyan-400/70">
