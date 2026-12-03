@@ -19,13 +19,19 @@ export default function BootIntro() {
       {visible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.05, filter: "blur(8px)" }}
-          transition={{ duration: 0.38, ease: "easeOut" }}
+          exit={{ opacity: 0, scale: 1.03 }}
+          transition={{ duration: 0.32, ease: "easeOut" }}
           onClick={() => setVisible(false)}
           className="fixed inset-0 z-[150] flex flex-col items-center justify-center bg-[#f8fafc] dark:bg-[#050816] vip-grid-bg cursor-pointer select-none overflow-hidden"
         >
           {/* Ambient radial halo */}
-          <div className="pointer-events-none absolute w-72 h-72 rounded-full bg-blue-500/15 dark:bg-cyan-400/15 blur-[90px]" />
+          <div
+            className="pointer-events-none absolute w-72 h-72 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 70%)",
+            }}
+          />
 
           {/* Dual Nested 3D Rotating Isometric Cubes + Orbital Ring */}
           <div style={{ perspective: 900 }} className="relative mb-7 flex items-center justify-center">

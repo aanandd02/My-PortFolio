@@ -71,9 +71,25 @@ export default function IconCloudDemo() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const isMobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
     let inView = true;
+    let isScrolling = false;
+    let scrollTimer = 0;
+    let lastFrameTime = 0;
     let rafId = 0;
     const radiusX = isMobile ? 86 : 112;
     const radiusY = isMobile ? 74 : 84;
+
+    const onScroll = () => {
+      if (!isMobile) return;
+      isScrolling = true;
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        isScrolling = false;
+      }, 160);
+    };
+
+    if (isMobile) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
 
     const updateDOM = () => {
       const cosX = Math.cos(rotRef.current.x);
@@ -102,15 +118,19 @@ export default function IconCloudDemo() {
     updateDOM();
     if (reducedMotion.matches) return undefined;
 
-    const loop = () => {
-      if (inView) {
-        if (!dragRef.current.active && !pausedRef.current) {
-          rotRef.current.x += velRef.current.x;
-          rotRef.current.y += velRef.current.y;
-          velRef.current.x += (0.0018 - velRef.current.x) * 0.03;
-          velRef.current.y += (0.0042 - velRef.current.y) * 0.03;
+    const loop = (now) => {
+      if (inView && !(isMobile && isScrolling)) {
+        if (!isMobile || now - lastFrameTime >= 32) {
+          lastFrameTime = now;
+          if (!dragRef.current.active && !pausedRef.current) {
+            const stepMul = isMobile ? 1.5 : 1;
+            rotRef.current.x += velRef.current.x * stepMul;
+            rotRef.current.y += velRef.current.y * stepMul;
+            velRef.current.x += (0.0018 - velRef.current.x) * 0.03;
+            velRef.current.y += (0.0042 - velRef.current.y) * 0.03;
+          }
+          updateDOM();
         }
-        updateDOM();
       }
       rafId = window.requestAnimationFrame(loop);
     };
@@ -127,6 +147,10 @@ export default function IconCloudDemo() {
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      if (isMobile) {
+        window.removeEventListener("scroll", onScroll);
+        window.clearTimeout(scrollTimer);
+      }
       if (obs) obs.disconnect();
     };
   }, [basePoints]);

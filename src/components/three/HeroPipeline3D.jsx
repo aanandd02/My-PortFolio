@@ -444,12 +444,12 @@ function ModernStudioScene({ isDark, isMobile }) {
     <Float speed={isMobile ? 0.9 : 1.2} rotationIntensity={0.04} floatIntensity={0.14}>
       <group ref={studioRef} position={[0, 0.14, 0]} scale={isMobile ? 0.88 : 1.0}>
         {/* Chamfered Floating Glass/Aluminum Studio Desk Stage */}
-        <RoundedBox args={[4.45, 0.08, 1.78]} radius={0.035} smoothness={3} position={[0, -0.86, 0.28]}>
+        <RoundedBox args={[4.45, 0.08, 1.78]} radius={0.035} smoothness={isMobile ? 1 : 3} position={[0, -0.86, 0.28]}>
           <meshPhysicalMaterial
             color={deckColor}
             metalness={isDark ? 0.65 : 0.4}
             roughness={0.22}
-            clearcoat={1}
+            clearcoat={isMobile ? 0 : 1}
             transparent
             opacity={0.94}
           />
@@ -461,12 +461,12 @@ function ModernStudioScene({ isDark, isMobile }) {
 
         {/* Center Ultrawide Chamfered Aluminum IDE Display */}
         <group position={[0, 0.1, -0.08]}>
-          <RoundedBox args={[2.46, 1.36, 0.08]} radius={0.04} smoothness={3}>
+          <RoundedBox args={[2.46, 1.36, 0.08]} radius={0.04} smoothness={isMobile ? 1 : 3}>
             <meshPhysicalMaterial
               color={chassisColor}
               metalness={0.82}
               roughness={0.2}
-              clearcoat={1}
+              clearcoat={isMobile ? 0 : 1}
             />
           </RoundedBox>
           {/* Ambient Back-Halo Rim */}
@@ -496,12 +496,12 @@ function ModernStudioScene({ isDark, isMobile }) {
 
         {/* Left Wing: Angled Telemetry & CLI Monitor */}
         <group position={[-1.74, -0.02, 0.2]} rotation={[0, 0.36, 0]}>
-          <RoundedBox args={[0.92, 1.2, 0.07]} radius={0.035} smoothness={3}>
+          <RoundedBox args={[0.92, 1.2, 0.07]} radius={0.035} smoothness={isMobile ? 1 : 3}>
             <meshPhysicalMaterial
               color={chassisColor}
               metalness={0.82}
               roughness={0.2}
-              clearcoat={1}
+              clearcoat={isMobile ? 0 : 1}
             />
           </RoundedBox>
           {telemetryTexture && (
@@ -517,23 +517,23 @@ function ModernStudioScene({ isDark, isMobile }) {
 
         {/* Right Wing: Chamfered Cloud Compute & Distributed DB Pod */}
         <group position={[1.74, -0.1, 0.18]} rotation={[0, -0.34, 0]}>
-          <RoundedBox args={[0.8, 1.36, 0.56]} radius={0.05} smoothness={3}>
+          <RoundedBox args={[0.8, 1.36, 0.56]} radius={0.05} smoothness={isMobile ? 1 : 3}>
             <meshPhysicalMaterial
               color={chassisColor}
               metalness={0.76}
               roughness={0.22}
-              clearcoat={1}
+              clearcoat={isMobile ? 0 : 1}
             />
           </RoundedBox>
           {/* Glass Front Door Inset */}
-          <RoundedBox args={[0.68, 1.22, 0.03]} radius={0.03} smoothness={2} position={[0, 0, 0.275]}>
+          <RoundedBox args={[0.68, 1.22, 0.03]} radius={0.03} smoothness={isMobile ? 1 : 2} position={[0, 0, 0.275]}>
             <meshPhysicalMaterial
               color="#0b152a"
               metalness={0.3}
               roughness={0.12}
               transparent
               opacity={0.92}
-              clearcoat={1}
+              clearcoat={isMobile ? 0 : 1}
             />
           </RoundedBox>
           {/* Glowing Server Blade Strips */}

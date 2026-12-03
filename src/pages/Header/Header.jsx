@@ -247,11 +247,7 @@ export default function Header() {
           </div>
 
           {/* Mobile Drawer */}
-          <div
-            className={`lg:hidden overflow-hidden transition-all duration-300 ${
-              isMobileMenuOpen ? "max-h-[420px] opacity-100 mt-3" : "max-h-0 opacity-0"
-            }`}
-          >
+          <div className={isMobileMenuOpen ? "lg:hidden mt-3" : "hidden"}>
             <div className="grid grid-cols-2 gap-2 pb-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               {NAV_LINKS.map(({ id, icon: Icon, text, href }) => (
                 <a

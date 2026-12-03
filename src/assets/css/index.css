@@ -30,6 +30,11 @@ html.dark body {
   min-height: 100%;
 }
 
+button,
+a {
+  touch-action: manipulation;
+}
+
 /* Section scroll anchors rely on native layout to avoid mobile scroll height jumps */
 
 /* Custom Sleek Scrollbar */
@@ -81,10 +86,10 @@ html.dark ::-webkit-scrollbar-thumb {
 
 @keyframes marquee-scroll {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 

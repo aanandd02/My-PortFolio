@@ -127,7 +127,17 @@ function useComputeMiniScreenTexture() {
   return texture;
 }
 
-function ArchitectureNode({ node, idx, isDark, isSelected, isHovered, onHover, onSelect, computeTex }) {
+function ArchitectureNode({
+  node,
+  idx,
+  isDark,
+  isMobile,
+  isSelected,
+  isHovered,
+  onHover,
+  onSelect,
+  computeTex,
+}) {
   const groupRef = useRef(null);
   const scaleVecRef = useRef(new THREE.Vector3(1, 1, 1));
   const coreRef = useRef(null);
@@ -167,12 +177,12 @@ function ArchitectureNode({ node, idx, isDark, isSelected, isHovered, onHover, o
     >
       {/* Sleek Circular Station Pad mounted on Bus */}
       <mesh position={[0, -0.44, 0]}>
-        <cylinderGeometry args={[0.52, 0.56, 0.06, 28]} />
+        <cylinderGeometry args={[0.52, 0.56, 0.06, isMobile ? 18 : 28]} />
         <meshPhysicalMaterial
           color={chassis}
           metalness={0.78}
           roughness={0.22}
-          clearcoat={0.8}
+          clearcoat={isMobile ? 0 : 0.8}
         />
       </mesh>
       <mesh position={[0, -0.405, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -188,8 +198,8 @@ function ArchitectureNode({ node, idx, isDark, isSelected, isHovered, onHover, o
       <Float speed={1.2 + idx * 0.1} floatIntensity={active ? 0.12 : 0.05} rotationIntensity={0.04}>
         {node.kind === "s3" && (
           <group position={[0, 0.02, 0]}>
-            <RoundedBox args={[0.66, 0.68, 0.54]} radius={0.05} smoothness={3}>
-              <meshPhysicalMaterial color={chassis} metalness={0.78} roughness={0.22} clearcoat={1} />
+            <RoundedBox args={[0.66, 0.68, 0.54]} radius={0.05} smoothness={isMobile ? 1 : 3}>
+              <meshPhysicalMaterial color={chassis} metalness={0.78} roughness={0.22} clearcoat={isMobile ? 0 : 1} />
             </RoundedBox>
             {[-0.17, 0.04, 0.25].map((yOff, bIdx) => (
               <RoundedBox
@@ -210,8 +220,8 @@ function ArchitectureNode({ node, idx, isDark, isSelected, isHovered, onHover, o
 
         {node.kind === "sqs" && (
           <group position={[0, 0.02, 0]}>
-            <RoundedBox args={[0.7, 0.64, 0.48]} radius={0.05} smoothness={3}>
-              <meshPhysicalMaterial color={chassis} metalness={0.76} roughness={0.22} clearcoat={1} />
+            <RoundedBox args={[0.7, 0.64, 0.48]} radius={0.05} smoothness={isMobile ? 1 : 3}>
+              <meshPhysicalMaterial color={chassis} metalness={0.76} roughness={0.22} clearcoat={isMobile ? 0 : 1} />
             </RoundedBox>
             {[-0.16, 0.02, 0.2].map((yOff, bIdx) => (
               <RoundedBox
@@ -234,8 +244,8 @@ function ArchitectureNode({ node, idx, isDark, isSelected, isHovered, onHover, o
 
         {node.kind === "lambda" && (
           <group position={[0, 0.06, 0]}>
-            <RoundedBox args={[0.88, 0.66, 0.08]} radius={0.04} smoothness={3}>
-              <meshPhysicalMaterial color={chassis} metalness={0.82} roughness={0.2} clearcoat={1} />
+            <RoundedBox args={[0.88, 0.66, 0.08]} radius={0.04} smoothness={isMobile ? 1 : 3}>
+              <meshPhysicalMaterial color={chassis} metalness={0.82} roughness={0.2} clearcoat={isMobile ? 0 : 1} />
             </RoundedBox>
             <RoundedBox args={[0.91, 0.69, 0.03]} radius={0.04} position={[0, 0, -0.02]}>
               <meshStandardMaterial
@@ -265,12 +275,12 @@ function ArchitectureNode({ node, idx, isDark, isSelected, isHovered, onHover, o
               return (
                 <group key={nIdx} position={[px, 0, pz]}>
                   <mesh>
-                    <cylinderGeometry args={[0.14, 0.14, 0.54, 20]} />
+                    <cylinderGeometry args={[0.14, 0.14, 0.54, isMobile ? 14 : 20]} />
                     <meshPhysicalMaterial
                       color={chassis}
                       metalness={0.78}
                       roughness={0.2}
-                      clearcoat={1}
+                      clearcoat={isMobile ? 0 : 1}
                     />
                   </mesh>
                   <mesh position={[0, 0.275, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -299,14 +309,14 @@ function ArchitectureNode({ node, idx, isDark, isSelected, isHovered, onHover, o
 
         {node.kind === "qdrant" && (
           <group position={[0, 0.04, 0]}>
-            <RoundedBox args={[0.62, 0.62, 0.62]} radius={0.07} smoothness={3}>
+            <RoundedBox args={[0.62, 0.62, 0.62]} radius={0.07} smoothness={isMobile ? 1 : 3}>
               <meshPhysicalMaterial
                 color={isDark ? "#0f172a" : "#e2e8f0"}
                 metalness={0.25}
                 roughness={0.12}
                 transparent
                 opacity={0.45}
-                clearcoat={1}
+                clearcoat={isMobile ? 0 : 1}
               />
             </RoundedBox>
             <mesh ref={coreRef}>
@@ -370,12 +380,12 @@ function PipelineCluster({ isDark, isMobile, selectedIdx, hoveredIdx, onHover, o
   return (
     <group>
       {/* Sleek Studio Cloud Bus Platform */}
-      <RoundedBox args={[8.4, 0.07, 1.56]} radius={0.03} smoothness={3} position={[0, -0.56, 0.05]}>
+      <RoundedBox args={[8.4, 0.07, 1.56]} radius={0.03} smoothness={isMobile ? 1 : 3} position={[0, -0.56, 0.05]}>
         <meshPhysicalMaterial
           color={deckColor}
           metalness={isDark ? 0.65 : 0.42}
           roughness={0.22}
-          clearcoat={1}
+          clearcoat={isMobile ? 0 : 1}
         />
       </RoundedBox>
       <RoundedBox args={[8.1, 0.016, 0.02]} radius={0.006} position={[0, -0.56, 0.83]}>
@@ -412,6 +422,7 @@ function PipelineCluster({ isDark, isMobile, selectedIdx, hoveredIdx, onHover, o
           node={node}
           idx={idx}
           isDark={isDark}
+          isMobile={isMobile}
           isSelected={selectedIdx === idx}
           isHovered={hoveredIdx === idx}
           onHover={onHover}
