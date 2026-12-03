@@ -27,7 +27,10 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches) return undefined;
+    const isMobileOrTouch =
+      window.matchMedia("(max-width: 767px)").matches ||
+      window.matchMedia("(pointer: coarse)").matches;
+    if (reducedMotion.matches || isMobileOrTouch) return undefined;
 
     const lenis = new Lenis({
       duration: 1.0,
@@ -68,13 +71,13 @@ export default function App() {
 
             <SectionDivider />
 
-            <div id="about" className="scroll-mt-20 cv-auto">
+            <div id="about" className="scroll-mt-20">
               <About />
             </div>
 
             <SectionDivider />
 
-            <div id="skills" className="scroll-mt-20 cv-auto">
+            <div id="skills" className="scroll-mt-20">
               <Suspense fallback={<SectionFallback label="Loading skills stack..." />}>
                 <Skills />
               </Suspense>
@@ -82,7 +85,7 @@ export default function App() {
 
             <SectionDivider />
 
-            <div id="experience" className="scroll-mt-20 cv-auto">
+            <div id="experience" className="scroll-mt-20">
               <Suspense fallback={<SectionFallback label="Loading career timeline..." />}>
                 <Experience />
               </Suspense>
@@ -90,7 +93,7 @@ export default function App() {
 
             <SectionDivider />
 
-            <div id="education" className="scroll-mt-20 cv-auto">
+            <div id="education" className="scroll-mt-20">
               <Suspense fallback={<SectionFallback label="Loading education..." />}>
                 <Education />
               </Suspense>
@@ -98,7 +101,7 @@ export default function App() {
 
             <SectionDivider />
 
-            <div id="projects" className="scroll-mt-20 cv-auto">
+            <div id="projects" className="scroll-mt-20">
               <Suspense fallback={<SectionFallback label="Loading projects..." />}>
                 <Projects />
               </Suspense>
@@ -106,7 +109,7 @@ export default function App() {
 
             <SectionDivider />
 
-            <div id="achievements" className="scroll-mt-20 cv-auto">
+            <div id="achievements" className="scroll-mt-20">
               <Suspense fallback={<SectionFallback label="Loading achievements..." />}>
                 <Achievements />
               </Suspense>
@@ -114,7 +117,7 @@ export default function App() {
 
             <SectionDivider />
 
-            <div id="contact" className="scroll-mt-20 cv-auto">
+            <div id="contact" className="scroll-mt-20">
               <Suspense fallback={<SectionFallback label="Loading contact..." />}>
                 <Contact />
               </Suspense>
@@ -152,8 +155,7 @@ function GlobalMeteors() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const update = () => {
-      if (reducedMotion.matches) setMeteorCount(0);
-      else if (mediaMobile.matches) setMeteorCount(3);
+      if (reducedMotion.matches || mediaMobile.matches) setMeteorCount(0);
       else setMeteorCount(6);
     };
 

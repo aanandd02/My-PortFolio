@@ -31,7 +31,7 @@ class WebGLErrorBoundary extends Component {
 
 function StudioEnvironment({ isDark }) {
   return (
-    <Environment resolution={256} frames={1}>
+    <Environment resolution={128} frames={1}>
       <Lightformer
         form="ring"
         intensity={isDark ? 3.8 : 4.4}
@@ -56,23 +56,16 @@ function StudioEnvironment({ isDark }) {
         position={[6, -2, 4]}
         target={[0, 0, 0]}
       />
-      <Lightformer
-        form="circle"
-        intensity={isDark ? 2.2 : 3.8}
-        color="#ffffff"
-        scale={8}
-        position={[0, -6, 2]}
-        target={[0, 0, 0]}
-      />
     </Environment>
   );
 }
 
-function ScrollCameraRig() {
+function ScrollCameraRig({ enabled }) {
   const { camera } = useThree();
   const scrollTarget = useRef(0);
 
   useEffect(() => {
+    if (!enabled) return undefined;
     const onScroll = () => {
       const vh = window.innerHeight || 800;
       scrollTarget.current = Math.min(Math.max(window.scrollY / vh, 0), 1.2);
@@ -80,13 +73,13 @@ function ScrollCameraRig() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [enabled]);
 
   useFrame(() => {
+    if (!enabled) return;
     const s = scrollTarget.current;
-    // Smoothly pull back and tilt camera as the user scrolls
-    const targetZ = 5.0 + s * 1.35;
-    const targetY = 0.25 + s * 0.55;
+    const targetZ = 5.0 + s * 1.25;
+    const targetY = 0.25 + s * 0.45;
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.06);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.06);
   });
@@ -94,8 +87,7 @@ function ScrollCameraRig() {
   return null;
 }
 
-function DataReactorCore({ isDark }) {
-  const rootRef = useRef(null);
+function DataReactorCore({ isDark, isMobile }) {
   const coreRef = useRef(null);
   const glassRef = useRef(null);
   const outerShellRef = useRef(null);
@@ -106,7 +98,7 @@ function DataReactorCore({ isDark }) {
   const [hoveredSat, setHoveredSat] = useState(null);
 
   const satellites = useMemo(() => {
-    const count = 10;
+    const count = isMobile ? 6 : 10;
     return Array.from({ length: count }, (_, i) => {
       const angle = (i / count) * Math.PI * 2;
       const radius = 2.02 + (i % 2) * 0.22;
@@ -132,22 +124,10 @@ function DataReactorCore({ isDark }) {
         size: i % 2 === 0 ? 0.115 : 0.095,
       };
     });
-  }, [isDark]);
+  }, [isDark, isMobile]);
 
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
-    const scrollProgress = Math.min(
-      (typeof window !== "undefined" ? window.scrollY : 0) / 700,
-      1.2
-    );
-
-    if (rootRef.current) {
-      rootRef.current.rotation.z = THREE.MathUtils.lerp(
-        rootRef.current.rotation.z,
-        scrollProgress * 0.22,
-        0.05
-      );
-    }
     if (coreRef.current) {
       coreRef.current.rotation.y += delta * 0.32;
       coreRef.current.rotation.x = Math.sin(t * 0.5) * 0.18;
@@ -177,11 +157,11 @@ function DataReactorCore({ isDark }) {
   const accentColor = isDark ? "#fbbf24" : "#f59e0b";
 
   return (
-    <Float speed={1.5} rotationIntensity={0.22} floatIntensity={0.35}>
-      <group ref={rootRef} scale={1.06}>
+    <Float speed={isMobile ? 1.1 : 1.5} rotationIntensity={0.2} floatIntensity={0.3}>
+      <group scale={1.06}>
         {/* Inner Glowing Metallic TorusKnot */}
         <mesh ref={coreRef}>
-          <torusKnotGeometry args={[0.56, 0.18, 160, 28]} />
+          <torusKnotGeometry args={[0.56, 0.18, isMobile ? 96 : 160, isMobile ? 18 : 28]} />
           <meshPhysicalMaterial
             color={isDark ? "#0ea5e9" : "#2563eb"}
             emissive={isDark ? "#0284c7" : "#1d4ed8"}
@@ -189,29 +169,38 @@ function DataReactorCore({ isDark }) {
             metalness={0.82}
             roughness={0.12}
             clearcoat={1}
-            iridescence={0.9}
-            iridescenceIOR={1.35}
+            iridescence={isMobile ? 0 : 0.9}
             envMapIntensity={1.6}
           />
         </mesh>
 
-        {/* Real Refractive 3D Glass Crystal Shell */}
+        {/* Refractive 3D Glass Shell (single-pass glass on mobile for smooth 60fps, full transmission on desktop) */}
         <mesh ref={glassRef}>
           <icosahedronGeometry args={[1.05, 1]} />
-          <MeshTransmissionMaterial
-            samples={6}
-            resolution={256}
-            transmission={0.92}
-            thickness={0.45}
-            roughness={0.07}
-            ior={1.35}
-            chromaticAberration={0.06}
-            anisotropy={0.15}
-            distortion={0.16}
-            distortionScale={0.25}
-            temporalDistortion={0.12}
-            color={isDark ? "#e0f2fe" : "#eff6ff"}
-          />
+          {isMobile ? (
+            <meshPhysicalMaterial
+              color={isDark ? "#7dd3fc" : "#bfdbfe"}
+              transparent
+              opacity={0.22}
+              roughness={0.08}
+              metalness={0.15}
+              clearcoat={1}
+            />
+          ) : (
+            <MeshTransmissionMaterial
+              samples={4}
+              resolution={192}
+              transmission={0.92}
+              thickness={0.42}
+              roughness={0.07}
+              ior={1.35}
+              chromaticAberration={0.05}
+              distortion={0.14}
+              distortionScale={0.22}
+              temporalDistortion={0.1}
+              color={isDark ? "#e0f2fe" : "#eff6ff"}
+            />
+          )}
         </mesh>
 
         {/* Geodesic Wireframe Lattice */}
@@ -227,9 +216,9 @@ function DataReactorCore({ isDark }) {
           />
         </mesh>
 
-        {/* Orbital Ring 1 */}
+        {/* Orbital Rings */}
         <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0.25, 0]}>
-          <torusGeometry args={[1.8, 0.02, 16, 120]} />
+          <torusGeometry args={[1.8, 0.02, 12, isMobile ? 64 : 110]} />
           <meshStandardMaterial
             color={primaryColor}
             emissive={primaryColor}
@@ -239,9 +228,8 @@ function DataReactorCore({ isDark }) {
           />
         </mesh>
 
-        {/* Orbital Ring 2 */}
         <mesh ref={ring2Ref} rotation={[-Math.PI / 4, 0.6, 0]}>
-          <torusGeometry args={[1.96, 0.015, 16, 120]} />
+          <torusGeometry args={[1.96, 0.015, 12, isMobile ? 64 : 110]} />
           <meshStandardMaterial
             color={secondaryColor}
             emissive={secondaryColor}
@@ -251,9 +239,8 @@ function DataReactorCore({ isDark }) {
           />
         </mesh>
 
-        {/* Orbital Ring 3 */}
         <mesh ref={ring3Ref} rotation={[0.4, -0.7, Math.PI / 5]}>
-          <torusGeometry args={[1.56, 0.012, 16, 96]} />
+          <torusGeometry args={[1.56, 0.012, 12, isMobile ? 56 : 90]} />
           <meshStandardMaterial
             color={accentColor}
             emissive={accentColor}
@@ -272,7 +259,7 @@ function DataReactorCore({ isDark }) {
                 key={idx}
                 position={sat.pos}
                 rotation={[idx, idx * 0.5, 0]}
-                scale={isHovered ? 1.55 : 1}
+                scale={isHovered ? 1.5 : 1}
                 onPointerOver={(e) => {
                   e.stopPropagation();
                   setHoveredSat(idx);
@@ -287,10 +274,9 @@ function DataReactorCore({ isDark }) {
                 <meshPhysicalMaterial
                   color={sat.color}
                   emissive={sat.color}
-                  emissiveIntensity={isHovered ? 1.8 : isDark ? 0.8 : 0.35}
+                  emissiveIntensity={isHovered ? 1.6 : isDark ? 0.75 : 0.35}
                   metalness={0.65}
                   roughness={0.18}
-                  clearcoat={0.9}
                 />
               </mesh>
             );
@@ -298,11 +284,11 @@ function DataReactorCore({ isDark }) {
         </group>
 
         <Sparkles
-          count={65}
+          count={isMobile ? 22 : 55}
           scale={5.0}
-          size={isDark ? 2.1 : 1.6}
-          speed={0.35}
-          opacity={isDark ? 0.7 : 0.45}
+          size={isDark ? 2.0 : 1.5}
+          speed={0.3}
+          opacity={isDark ? 0.65 : 0.4}
           color={primaryColor}
         />
       </group>
@@ -313,15 +299,18 @@ function DataReactorCore({ isDark }) {
 function FallbackOrb() {
   return (
     <div className="relative flex items-center justify-center w-full h-full">
-      <div className="w-48 h-48 rounded-full border border-blue-500/30 dark:border-cyan-400/30 bg-gradient-to-br from-blue-500/15 via-emerald-500/10 to-transparent animate-pulse" />
-      <div className="absolute w-32 h-32 rounded-full border border-emerald-500/40 animate-spin [animation-duration:16s]" />
+      <div className="w-44 h-44 rounded-full border border-blue-500/30 dark:border-cyan-400/30 bg-gradient-to-br from-blue-500/15 via-emerald-500/10 to-transparent animate-pulse" />
+      <div className="absolute w-28 h-28 rounded-full border border-emerald-500/40 animate-spin [animation-duration:16s]" />
     </div>
   );
 }
 
 export default function HeroPipeline3D() {
   const { isDark } = useThemeMode();
+  const containerRef = useRef(null);
   const [canRenderWebGL, setCanRenderWebGL] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [inView, setInView] = useState(true);
 
   useEffect(() => {
     try {
@@ -336,43 +325,66 @@ export default function HeroPipeline3D() {
     }
   }, []);
 
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.02 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   if (!canRenderWebGL) return <FallbackOrb />;
 
   return (
     <WebGLErrorBoundary fallback={<FallbackOrb />}>
-      <div className="w-full h-full cursor-grab active:cursor-grabbing">
+      <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing">
         <Canvas
-          dpr={[1, 1.75]}
+          frameloop={inView ? "always" : "never"}
+          dpr={isMobile ? 1 : [1, 1.5]}
           camera={{ position: [0, 0.25, 5.0], fov: 42 }}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+          gl={{ antialias: !isMobile, alpha: true, powerPreference: "high-performance" }}
         >
-          <ambientLight intensity={isDark ? 0.4 : 0.7} />
+          <ambientLight intensity={isDark ? 0.45 : 0.72} />
           <directionalLight position={[4, 6, 5]} intensity={isDark ? 2.3 : 2.9} color="#ffffff" />
           <pointLight position={[5, 4, 4]} intensity={2.0} color={isDark ? "#22d3ee" : "#3b82f6"} />
           <pointLight position={[-5, -4, 3]} intensity={1.6} color={isDark ? "#34d399" : "#10b981"} />
 
           <Suspense fallback={null}>
             <StudioEnvironment isDark={isDark} />
-            <ScrollCameraRig />
-            {isDark && (
-              <Stars radius={28} depth={16} count={320} factor={2.1} saturation={0.3} fade speed={0.5} />
+            <ScrollCameraRig enabled={!isMobile} />
+            {isDark && !isMobile && (
+              <Stars radius={28} depth={16} count={240} factor={2.1} saturation={0.3} fade speed={0.5} />
             )}
-            <DataReactorCore isDark={isDark} />
-            <ContactShadows
-              position={[0, -2.0, 0]}
-              opacity={isDark ? 0.35 : 0.22}
-              scale={8}
-              blur={2.4}
-              far={4}
-              color={isDark ? "#020617" : "#1e3a8a"}
-            />
+            <DataReactorCore isDark={isDark} isMobile={isMobile} />
+            {!isMobile && (
+              <ContactShadows
+                frames={1}
+                position={[0, -2.0, 0]}
+                opacity={isDark ? 0.3 : 0.2}
+                scale={8}
+                blur={2.2}
+                far={4}
+                color={isDark ? "#020617" : "#1e3a8a"}
+              />
+            )}
             <OrbitControls
               enableZoom={false}
               enablePan={false}
               enableDamping
               dampingFactor={0.05}
               autoRotate
-              autoRotateSpeed={1.15}
+              autoRotateSpeed={1.05}
             />
           </Suspense>
         </Canvas>

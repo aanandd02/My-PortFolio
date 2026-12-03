@@ -17,7 +17,12 @@ export default function SpotlightCard({
     spotlightColor ||
     (isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(37, 99, 235, 0.09)");
 
-  const handleMouseMove = (e) => {
+  const canHover =
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const handlePointerMove = (e) => {
+    if (!canHover || e.pointerType === "touch") return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -35,7 +40,8 @@ export default function SpotlightCard({
     }
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerLeave = () => {
+    if (!canHover) return;
     setCoords((prev) => ({ ...prev, active: false }));
     setTilt({ rotateX: 0, rotateY: 0 });
   };
@@ -43,24 +49,27 @@ export default function SpotlightCard({
   return (
     <motion.div
       ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      whileHover={{ y: -4 }}
+      onPointerMove={canHover ? handlePointerMove : undefined}
+      onPointerLeave={canHover ? handlePointerLeave : undefined}
+      whileHover={canHover ? { y: -4 } : undefined}
       transition={{ type: "spring", stiffness: 320, damping: 24 }}
       style={{
-        transform: enableTilt
-          ? `perspective(1100px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`
-          : undefined,
+        transform:
+          canHover && enableTilt
+            ? `perspective(1100px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`
+            : undefined,
       }}
       className={`group relative rounded-2xl glass-panel glass-panel-hover overflow-hidden ${className}`}
     >
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: coords.active ? 1 : 0,
-          background: `radial-gradient(380px circle at ${coords.x}px ${coords.y}px, ${resolvedSpotlight}, transparent 65%)`,
-        }}
-      />
+      {canHover && (
+        <div
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            opacity: coords.active ? 1 : 0,
+            background: `radial-gradient(380px circle at ${coords.x}px ${coords.y}px, ${resolvedSpotlight}, transparent 65%)`,
+          }}
+        />
+      )}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/40 dark:via-cyan-400/45 to-transparent opacity-65 group-hover:opacity-100 transition-opacity" />
       <div className="relative z-10 h-full">{children}</div>
     </motion.div>

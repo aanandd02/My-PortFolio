@@ -207,6 +207,7 @@ export default function PortfolioChatbot() {
     if (!clean || isThinking) return;
 
     const userMsg = { role: "user", text: clean, ts: Date.now() };
+    const priorHistory = [...messages];
     const nextMessages = [...messages, userMsg];
     setMessages(nextMessages);
     setInput("");
@@ -217,7 +218,7 @@ export default function PortfolioChatbot() {
       try {
         const reply = await fetchPortfolioAssistantReply({
           question: clean,
-          messages: nextMessages,
+          history: priorHistory,
           resumeUrl,
         });
         setMessages((prev) => [...prev, { role: "bot", text: reply, ts: Date.now() + 1 }]);
@@ -285,7 +286,7 @@ export default function PortfolioChatbot() {
                   </span>
                 </span>
                 <span className="block font-mono text-[9px] text-slate-500 dark:text-slate-400">
-                  Llama 3.3 • Instant Q&amp;A
+                  Groq AI • Instant Q&amp;A
                 </span>
               </div>
             </div>
@@ -318,7 +319,7 @@ export default function PortfolioChatbot() {
                     </h3>
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 font-mono text-[9px] text-emerald-700 dark:text-emerald-300">
                       <Cpu className="w-2.5 h-2.5" />
-                      {hasGroqKey ? "Groq 70B" : "Instant"}
+                      {hasGroqKey ? "Groq AI" : "Instant"}
                     </span>
                   </div>
                   <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
@@ -455,7 +456,7 @@ export default function PortfolioChatbot() {
 
               {resumeUrl && (
                 <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono text-slate-400">
-                  <span>Powered by Groq Llama 3.3</span>
+                  <span>Powered by Groq AI</span>
                   <a
                     href={resumeUrl}
                     target="_blank"

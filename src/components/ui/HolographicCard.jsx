@@ -14,7 +14,12 @@ export default function HolographicCard({
     active: false,
   });
 
-  const onMouseMove = (e) => {
+  const canHover =
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const onPointerMove = (e) => {
+    if (!canHover || e.pointerType === "touch") return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -27,7 +32,8 @@ export default function HolographicCard({
     setState({ rx, ry, px, py, active: true });
   };
 
-  const onMouseLeave = () => {
+  const onPointerLeave = () => {
+    if (!canHover) return;
     setState({ rx: 0, ry: 0, px: 50, py: 50, active: false });
   };
 
@@ -43,32 +49,38 @@ export default function HolographicCard({
   return (
     <div
       ref={cardRef}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      style={{
-        transform: `perspective(1000px) rotateX(${state.rx}deg) rotateY(${state.ry}deg) scale(${
-          state.active ? 1.018 : 1
-        })`,
-        transformStyle: "preserve-3d",
-        transition: state.active
-          ? "transform 0.1s ease-out"
-          : "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
-      }}
+      onPointerMove={canHover ? onPointerMove : undefined}
+      onPointerLeave={canHover ? onPointerLeave : undefined}
+      style={
+        canHover
+          ? {
+              transform: `perspective(1000px) rotateX(${state.rx}deg) rotateY(${state.ry}deg) scale(${
+                state.active ? 1.018 : 1
+              })`,
+              transformStyle: "preserve-3d",
+              transition: state.active
+                ? "transform 0.1s ease-out"
+                : "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
+            }
+          : undefined
+      }
       className={`group relative rounded-2xl glass-panel glass-panel-hover ${className}`}
     >
       {/* Holographic Iridescent Foil Overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300 mix-blend-overlay dark:mix-blend-screen"
-        style={{
-          opacity: state.active ? 0.9 : 0,
-          background: foilGradient,
-        }}
-      />
+      {canHover && (
+        <div
+          className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300 mix-blend-overlay dark:mix-blend-screen"
+          style={{
+            opacity: state.active ? 0.9 : 0,
+            background: foilGradient,
+          }}
+        />
+      )}
 
       {/* Specular Edge Highlight */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 dark:via-cyan-300/60 to-transparent" />
 
-      <div style={{ transformStyle: "preserve-3d" }} className="relative z-10 h-full">
+      <div style={canHover ? { transformStyle: "preserve-3d" } : undefined} className="relative z-10 h-full">
         {children}
       </div>
     </div>

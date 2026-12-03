@@ -22,6 +22,9 @@ const Pipeline3DShowcase = lazy(() => import("@/components/three/Pipeline3DShowc
 export default function Projects() {
   const [activeTab, setActiveTab] = useState("all");
   const [selectedProject, setSelectedProject] = useState(null);
+  const canTilt =
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const totalCount = FLAGSHIP_PROJECTS.length + ARCHIVE_PROJECTS.length;
 
   const showFlagships = activeTab === "all" || activeTab === "flagship";
@@ -138,6 +141,7 @@ export default function Projects() {
                   transition={{ duration: 0.4, delay: (idx % 3) * 0.06 }}
                 >
                   <Tilt
+                    tiltEnable={canTilt}
                     tiltMaxAngleX={3}
                     tiltMaxAngleY={3}
                     perspective={1200}

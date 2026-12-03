@@ -318,7 +318,10 @@ function PipelineCluster({ isDark, selectedIdx, hoveredIdx, onHover, onSelect })
 
 export default function Pipeline3DShowcase() {
   const { isDark } = useThemeMode();
+  const containerRef = useRef(null);
   const [canRenderWebGL, setCanRenderWebGL] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [inView, setInView] = useState(true);
   const [selectedIdx, setSelectedIdx] = useState(3); // Default highlight YugabyteDB
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
@@ -335,22 +338,42 @@ export default function Pipeline3DShowcase() {
     }
   }, []);
 
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.02 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   if (!canRenderWebGL) return null;
 
   const activeNode = NODE_DEFS[hoveredIdx !== null ? hoveredIdx : selectedIdx];
 
   return (
     <ShowcaseErrorBoundary fallback={null}>
-      <div className="relative rounded-2xl overflow-hidden glass-panel mb-6">
+      <div ref={containerRef} className="relative rounded-2xl overflow-hidden glass-panel mb-6">
         <div
-          className={`relative h-[185px] sm:h-[210px] w-full ${
+          className={`relative h-[180px] sm:h-[210px] w-full ${
             hoveredIdx !== null ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"
           }`}
         >
           <Canvas
-            dpr={[1, 1.75]}
+            frameloop={inView ? "always" : "never"}
+            dpr={isMobile ? 1 : [1, 1.5]}
             camera={{ position: [0, 1.1, 6.7], fov: 38 }}
-            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+            gl={{ antialias: !isMobile, alpha: true, powerPreference: "high-performance" }}
           >
             <ambientLight intensity={isDark ? 0.42 : 0.72} />
             <directionalLight position={[3, 6, 5]} intensity={2.5} color="#ffffff" />

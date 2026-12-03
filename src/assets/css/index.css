@@ -31,10 +31,7 @@ html.dark body {
   min-height: 100%;
 }
 
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 900px;
-}
+/* Section scroll anchors rely on native layout to avoid mobile scroll height jumps */
 
 /* Custom Sleek Scrollbar */
 ::-webkit-scrollbar {
@@ -174,6 +171,24 @@ html.dark .glass-panel-hover:hover {
   border-color: rgba(56, 189, 248, 0.35);
   box-shadow: 0 22px 50px -15px rgba(56, 189, 248, 0.18),
     0 0 0 1px rgba(56, 189, 248, 0.12) inset;
+}
+
+@media (max-width: 767px), (hover: none) {
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  html.dark .glass-panel {
+    background: rgba(11, 17, 34, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .animate-marquee {
+    will-change: transform;
+  }
 }
 
 /* Architectural Background Grid */

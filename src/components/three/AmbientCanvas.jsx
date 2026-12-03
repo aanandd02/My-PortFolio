@@ -10,7 +10,10 @@ export default function AmbientCanvas() {
     if (!canvas) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches) return;
+    const isMobileOrTouch =
+      window.matchMedia("(max-width: 767px)").matches ||
+      window.matchMedia("(pointer: coarse)").matches;
+    if (reducedMotion.matches || isMobileOrTouch) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -182,7 +185,7 @@ export default function AmbientCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-0 opacity-85"
+      className="hidden md:block fixed inset-0 pointer-events-none z-0 opacity-85"
     />
   );
 }

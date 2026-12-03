@@ -11,7 +11,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { messages = [], model = "llama-3.3-70b-versatile" } = req.body || {};
+    const { messages = [], model } = req.body || {};
+    const targetModel =
+      !model || model === "llama-3.3-70b-versatile" ? "openai/gpt-oss-120b" : model;
     const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -19,9 +21,9 @@ export default async function handler(req, res) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model,
-        temperature: 0.3,
-        max_tokens: 650,
+        model: targetModel,
+        temperature: 0.2,
+        max_tokens: 700,
         messages: messages.slice(-10),
       }),
     });

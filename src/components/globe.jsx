@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Cloud, Cpu, Database, Layers } from "lucide-react";
 import { FaDocker, FaGitAlt, FaJava, FaReact } from "react-icons/fa";
 import {
@@ -41,12 +41,11 @@ const TECH_NODES = [
 
 export default function IconCloudDemo() {
   const containerRef = useRef(null);
+  const itemRefs = useRef([]);
   const rotRef = useRef({ x: 0.25, y: 0 });
-  const velRef = useRef({ x: 0.0025, y: 0.0055 });
+  const velRef = useRef({ x: 0.0022, y: 0.005 });
   const dragRef = useRef({ active: false, lastX: 0, lastY: 0 });
-  const [tick, setTick] = useState(0);
 
-  // Evenly distribute nodes on a unit sphere via Fibonacci lattice
   const basePoints = useMemo(() => {
     const n = TECH_NODES.length;
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -64,51 +63,69 @@ export default function IconCloudDemo() {
   }, []);
 
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches) return undefined;
-
+    let inView = true;
     let rafId = 0;
-    const loop = () => {
-      if (!dragRef.current.active) {
-        rotRef.current.x += velRef.current.x;
-        rotRef.current.y += velRef.current.y;
-        // Gently damp back toward idle cruise speed
-        velRef.current.x += (0.0022 - velRef.current.x) * 0.03;
-        velRef.current.y += (0.005 - velRef.current.y) * 0.03;
-      }
-      setTick((t) => (t + 1) % 100000);
-      rafId = window.requestAnimationFrame(loop);
-    };
-    rafId = window.requestAnimationFrame(loop);
-    return () => window.cancelAnimationFrame(rafId);
-  }, []);
+    const radius = 82;
 
-  const radius = 84;
-  const cosX = Math.cos(rotRef.current.x);
-  const sinX = Math.sin(rotRef.current.x);
-  const cosY = Math.cos(rotRef.current.y);
-  const sinY = Math.sin(rotRef.current.y);
+    const updateDOM = () => {
+      const cosX = Math.cos(rotRef.current.x);
+      const sinX = Math.sin(rotRef.current.x);
+      const cosY = Math.cos(rotRef.current.y);
+      const sinY = Math.sin(rotRef.current.y);
 
-  const projected = useMemo(() => {
-    return basePoints
-      .map((p) => {
+      for (let i = 0; i < basePoints.length; i++) {
+        const nodeEl = itemRefs.current[i];
+        if (!nodeEl) continue;
+        const p = basePoints[i];
         const x1 = p.x * cosY - p.z * sinY;
         const z1 = p.z * cosY + p.x * sinY;
         const y2 = p.y * cosX - z1 * sinX;
         const z2 = z1 * cosX + p.y * sinX;
-        const depth = (z2 + 1) / 2; // 0 (back) .. 1 (front)
-        return {
-          ...p,
-          px: x1 * radius,
-          py: y2 * radius,
-          z: z2,
-          scale: 0.65 + depth * 0.5,
-          opacity: 0.28 + depth * 0.72,
-        };
-      })
-      .sort((a, b) => a.z - b.z);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [basePoints, tick]);
+        const depth = (z2 + 1) / 2;
+        const scale = (0.65 + depth * 0.5).toFixed(3);
+        nodeEl.style.transform = `translate3d(${(x1 * radius).toFixed(1)}px, ${(
+          y2 * radius
+        ).toFixed(1)}px, 0) scale(${scale})`;
+        nodeEl.style.opacity = (0.28 + depth * 0.72).toFixed(2);
+        nodeEl.style.zIndex = String(Math.round((z2 + 1) * 20));
+      }
+    };
+
+    updateDOM();
+    if (reducedMotion.matches) return undefined;
+
+    const loop = () => {
+      if (inView) {
+        if (!dragRef.current.active) {
+          rotRef.current.x += velRef.current.x;
+          rotRef.current.y += velRef.current.y;
+          velRef.current.x += (0.0022 - velRef.current.x) * 0.03;
+          velRef.current.y += (0.005 - velRef.current.y) * 0.03;
+        }
+        updateDOM();
+      }
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const obs =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+          })
+        : null;
+    if (obs) obs.observe(el);
+
+    rafId = window.requestAnimationFrame(loop);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (obs) obs.disconnect();
+    };
+  }, [basePoints]);
 
   const onPointerDown = (e) => {
     dragRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
@@ -140,18 +157,15 @@ export default function IconCloudDemo() {
       title="Drag to spin 3D Tech Sphere"
       className="relative flex h-[200px] w-[200px] sm:h-[225px] sm:w-[225px] items-center justify-center overflow-hidden rounded-full bg-blue-500/[0.04] dark:bg-cyan-500/[0.05] border border-blue-500/20 dark:border-cyan-400/20 shadow-[0_0_45px_rgba(37,99,235,0.08)] dark:shadow-[0_0_45px_rgba(34,211,238,0.09)] cursor-grab active:cursor-grabbing select-none touch-none"
     >
-      {/* Inner spherical equator halo */}
       <div className="pointer-events-none absolute inset-5 rounded-full border border-dashed border-blue-500/15 dark:border-cyan-400/15" />
 
-      {projected.map(({ label, Icon, color, px, py, scale, opacity, z }) => (
+      {basePoints.map(({ label, Icon, color }, idx) => (
         <div
           key={label}
-          style={{
-            transform: `translate3d(${px}px, ${py}px, 0) scale(${scale})`,
-            opacity,
-            zIndex: Math.round((z + 1) * 20),
+          ref={(el) => {
+            itemRefs.current[idx] = el;
           }}
-          className="absolute flex items-center justify-center p-1.5 rounded-lg bg-white/85 dark:bg-[#070d1c]/85 border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-sm"
+          className="absolute flex items-center justify-center p-1.5 rounded-lg bg-white/90 dark:bg-[#070d1c]/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm will-change-transform"
           title={label}
         >
           <Icon className="w-4 h-4" style={{ color }} />
