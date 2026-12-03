@@ -11,7 +11,11 @@ import {
   Bot,
   Cpu,
 } from "lucide-react";
-import { getPublicResumeUrl, resolvePublicResumeUrl } from "@/lib/resume";
+import {
+  getPublicResumeUrl,
+  openResumeModal,
+  resolvePublicResumeUrl,
+} from "@/lib/resume";
 import { fetchPortfolioAssistantReply, getFallbackReply } from "@/lib/portfolioAssistant";
 
 const STARTER_QUESTIONS = [
@@ -457,15 +461,17 @@ export default function PortfolioChatbot() {
               {resumeUrl && (
                 <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono text-slate-400">
                   <span>Powered by Groq AI</span>
-                  <a
-                    href={resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      openResumeModal();
+                    }}
                     className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-cyan-300 transition-colors"
                   >
-                    <span>Open Resume PDF</span>
+                    <span>Open Resume Viewer</span>
                     <ArrowUpRight className="w-3 h-3" />
-                  </a>
+                  </button>
                 </div>
               )}
             </div>

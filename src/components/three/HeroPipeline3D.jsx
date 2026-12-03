@@ -309,8 +309,13 @@ export default function HeroPipeline3D() {
   const { isDark } = useThemeMode();
   const containerRef = useRef(null);
   const [canRenderWebGL, setCanRenderWebGL] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
+      : false
+  );
   const [inView, setInView] = useState(true);
+  const [isScrolling, setIsScrolling] = useState(false);
 
   useEffect(() => {
     try {
@@ -326,12 +331,27 @@ export default function HeroPipeline3D() {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
+    const media = window.matchMedia("(max-width: 767px), (pointer: coarse)");
     const update = () => setIsMobile(media.matches);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+
+  useEffect(() => {
+    if (!isMobile) return undefined;
+    let timer = 0;
+    const onScroll = () => {
+      setIsScrolling(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setIsScrolling(false), 160);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, [isMobile]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -348,20 +368,31 @@ export default function HeroPipeline3D() {
 
   return (
     <WebGLErrorBoundary fallback={<FallbackOrb />}>
-      <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing">
+      <div
+        ref={containerRef}
+        className={`w-full h-full ${
+          isMobile ? "pointer-events-none touch-pan-y" : "cursor-grab active:cursor-grabbing"
+        }`}
+      >
         <Canvas
-          frameloop={inView ? "always" : "never"}
+          frameloop={inView && !(isMobile && isScrolling) ? "always" : "never"}
           dpr={isMobile ? 1 : [1, 1.5]}
           camera={{ position: [0, 0.25, 5.0], fov: 42 }}
           gl={{ antialias: !isMobile, alpha: true, powerPreference: "high-performance" }}
         >
-          <ambientLight intensity={isDark ? 0.45 : 0.72} />
+          <ambientLight intensity={isDark ? 0.55 : 0.85} />
           <directionalLight position={[4, 6, 5]} intensity={isDark ? 2.3 : 2.9} color="#ffffff" />
           <pointLight position={[5, 4, 4]} intensity={2.0} color={isDark ? "#22d3ee" : "#3b82f6"} />
           <pointLight position={[-5, -4, 3]} intensity={1.6} color={isDark ? "#34d399" : "#10b981"} />
 
           <Suspense fallback={null}>
-            <StudioEnvironment isDark={isDark} />
+            {isMobile ? (
+              <hemisphereLight
+                args={[isDark ? "#38bdf8" : "#93c5fd", isDark ? "#0f172a" : "#e2e8f0", 1.15]}
+              />
+            ) : (
+              <StudioEnvironment isDark={isDark} />
+            )}
             <ScrollCameraRig enabled={!isMobile} />
             {isDark && !isMobile && (
               <Stars radius={28} depth={16} count={240} factor={2.1} saturation={0.3} fade speed={0.5} />
@@ -378,14 +409,16 @@ export default function HeroPipeline3D() {
                 color={isDark ? "#020617" : "#1e3a8a"}
               />
             )}
-            <OrbitControls
-              enableZoom={false}
-              enablePan={false}
-              enableDamping
-              dampingFactor={0.05}
-              autoRotate
-              autoRotateSpeed={1.05}
-            />
+            {!isMobile && (
+              <OrbitControls
+                enableZoom={false}
+                enablePan={false}
+                enableDamping
+                dampingFactor={0.05}
+                autoRotate
+                autoRotateSpeed={1.05}
+              />
+            )}
           </Suspense>
         </Canvas>
       </div>

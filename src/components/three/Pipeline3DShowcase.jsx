@@ -238,7 +238,7 @@ function IsometricClusterNode({ node, idx, isDark, isSelected, isHovered, onHove
   );
 }
 
-function PipelineCluster({ isDark, selectedIdx, hoveredIdx, onHover, onSelect }) {
+function PipelineCluster({ isDark, isMobile, selectedIdx, hoveredIdx, onHover, onSelect }) {
   const packet1Ref = useRef(null);
   const packet2Ref = useRef(null);
   const packet3Ref = useRef(null);
@@ -304,14 +304,16 @@ function PipelineCluster({ isDark, selectedIdx, hoveredIdx, onHover, onSelect })
         />
       ))}
 
-      <Sparkles
-        count={45}
-        scale={[8.6, 2.4, 3]}
-        size={1.7}
-        speed={0.3}
-        opacity={isDark ? 0.65 : 0.4}
-        color={isDark ? "#38bdf8" : "#2563eb"}
-      />
+      {!isMobile && (
+        <Sparkles
+          count={45}
+          scale={[8.6, 2.4, 3]}
+          size={1.7}
+          speed={0.3}
+          opacity={isDark ? 0.65 : 0.4}
+          color={isDark ? "#38bdf8" : "#2563eb"}
+        />
+      )}
     </group>
   );
 }
@@ -320,8 +322,13 @@ export default function Pipeline3DShowcase() {
   const { isDark } = useThemeMode();
   const containerRef = useRef(null);
   const [canRenderWebGL, setCanRenderWebGL] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
+      : false
+  );
   const [inView, setInView] = useState(true);
+  const [isScrolling, setIsScrolling] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(3); // Default highlight YugabyteDB
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
@@ -339,12 +346,27 @@ export default function Pipeline3DShowcase() {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
+    const media = window.matchMedia("(max-width: 767px), (pointer: coarse)");
     const update = () => setIsMobile(media.matches);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+
+  useEffect(() => {
+    if (!isMobile) return undefined;
+    let timer = 0;
+    const onScroll = () => {
+      setIsScrolling(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setIsScrolling(false), 160);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, [isMobile]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -366,38 +388,51 @@ export default function Pipeline3DShowcase() {
       <div ref={containerRef} className="relative rounded-2xl overflow-hidden glass-panel mb-6">
         <div
           className={`relative h-[180px] sm:h-[210px] w-full ${
-            hoveredIdx !== null ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"
+            isMobile
+              ? "pointer-events-none touch-pan-y"
+              : hoveredIdx !== null
+              ? "cursor-pointer"
+              : "cursor-grab active:cursor-grabbing"
           }`}
         >
           <Canvas
-            frameloop={inView ? "always" : "never"}
+            frameloop={inView && !(isMobile && isScrolling) ? "always" : "never"}
             dpr={isMobile ? 1 : [1, 1.5]}
             camera={{ position: [0, 1.1, 6.7], fov: 38 }}
             gl={{ antialias: !isMobile, alpha: true, powerPreference: "high-performance" }}
           >
-            <ambientLight intensity={isDark ? 0.42 : 0.72} />
+            <ambientLight intensity={isDark ? 0.55 : 0.85} />
             <directionalLight position={[3, 6, 5]} intensity={2.5} color="#ffffff" />
             <Suspense fallback={null}>
-              <Environment resolution={128} frames={1}>
-                <Lightformer form="ring" intensity={3.6} color="#ffffff" scale={10} position={[0, 5, 5]} />
-                <Lightformer form="rect" intensity={2.6} color="#38bdf8" scale={[10, 4, 1]} position={[-6, 2, 4]} />
-                <Lightformer form="rect" intensity={2.6} color="#34d399" scale={[10, 4, 1]} position={[6, -2, 4]} />
-              </Environment>
+              {isMobile ? (
+                <hemisphereLight
+                  args={[isDark ? "#38bdf8" : "#93c5fd", isDark ? "#0f172a" : "#e2e8f0", 1.1]}
+                />
+              ) : (
+                <Environment resolution={128} frames={1}>
+                  <Lightformer form="ring" intensity={3.6} color="#ffffff" scale={10} position={[0, 5, 5]} />
+                  <Lightformer form="rect" intensity={2.6} color="#38bdf8" scale={[10, 4, 1]} position={[-6, 2, 4]} />
+                  <Lightformer form="rect" intensity={2.6} color="#34d399" scale={[10, 4, 1]} position={[6, -2, 4]} />
+                </Environment>
+              )}
               <PipelineCluster
                 isDark={isDark}
+                isMobile={isMobile}
                 selectedIdx={selectedIdx}
                 hoveredIdx={hoveredIdx}
                 onHover={setHoveredIdx}
                 onSelect={setSelectedIdx}
               />
-              <OrbitControls
-                enableZoom={false}
-                enablePan={false}
-                enableDamping
-                dampingFactor={0.06}
-                minPolarAngle={Math.PI / 3.4}
-                maxPolarAngle={Math.PI / 1.7}
-              />
+              {!isMobile && (
+                <OrbitControls
+                  enableZoom={false}
+                  enablePan={false}
+                  enableDamping
+                  dampingFactor={0.06}
+                  minPolarAngle={Math.PI / 3.4}
+                  maxPolarAngle={Math.PI / 1.7}
+                />
+              )}
             </Suspense>
           </Canvas>
 

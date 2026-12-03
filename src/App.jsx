@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import Lenis from "lenis";
 import "./assets/css/index.css";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -7,19 +8,53 @@ import Header from "./pages/Header/Header";
 import Hero from "./pages/Hero/Hero";
 import About from "./pages/About/About";
 import PortfolioChatbot from "./components/PortfolioChatbot";
+import ResumeModal from "./components/ResumeModal";
 import BootIntro from "./components/BootIntro";
 import Meteors from "./components/ui/meteors";
 import CursorGlow from "./components/ui/CursorGlow";
 import AmbientCanvas from "./components/three/AmbientCanvas";
 
-const Skills = lazy(() => import("./pages/Skills/Skills"));
-const Experience = lazy(() => import("./pages/Experience/Experience"));
-const Education = lazy(() => import("./pages/Education/Education"));
-const Projects = lazy(() => import("./pages/Projects/Projects"));
-const Achievements = lazy(() => import("./pages/Achievements/Achievements"));
-const Contact = lazy(() => import("./pages/Contact/Contact"));
+const preloadSkills = () => import("./pages/Skills/Skills");
+const preloadExperience = () => import("./pages/Experience/Experience");
+const preloadEducation = () => import("./pages/Education/Education");
+const preloadProjects = () => import("./pages/Projects/Projects");
+const preloadAchievements = () => import("./pages/Achievements/Achievements");
+const preloadContact = () => import("./pages/Contact/Contact");
+
+const Skills = lazy(preloadSkills);
+const Experience = lazy(preloadExperience);
+const Education = lazy(preloadEducation);
+const Projects = lazy(preloadProjects);
+const Achievements = lazy(preloadAchievements);
+const Contact = lazy(preloadContact);
 
 export default function App() {
+  const [isMobileOrTouch, setIsMobileOrTouch] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 767px), (pointer: coarse)").matches
+      : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    const onChange = () => setIsMobileOrTouch(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      preloadSkills();
+      preloadExperience();
+      preloadEducation();
+      preloadProjects();
+      preloadAchievements();
+      preloadContact();
+    }, 950);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     if (window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -27,9 +62,6 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const isMobileOrTouch =
-      window.matchMedia("(max-width: 767px)").matches ||
-      window.matchMedia("(pointer: coarse)").matches;
     if (reducedMotion.matches || isMobileOrTouch) return undefined;
 
     const lenis = new Lenis({
@@ -49,15 +81,16 @@ export default function App() {
       window.cancelAnimationFrame(rafId);
       lenis.destroy();
     };
-  }, []);
+  }, [isMobileOrTouch]);
 
   return (
     <ThemeProvider>
       <ToastProvider>
         <BootIntro />
-        <div className="min-h-screen text-slate-900 dark:text-slate-100 relative transition-colors duration-300">
-          {/* Subtle architectural grid, ambient 3D particles & interactive cursor glow */}
-          <div className="fixed inset-0 pointer-events-none z-0 vip-grid-bg opacity-70" />
+        <MotionConfig reducedMotion={isMobileOrTouch ? "always" : "never"}>
+          <div className="min-h-screen text-slate-900 dark:text-slate-100 relative transition-colors duration-300">
+            {/* Subtle architectural grid, ambient 3D particles & interactive cursor glow */}
+            <div className="absolute md:fixed inset-0 pointer-events-none z-0 vip-grid-bg opacity-70" />
           <AmbientCanvas />
           <CursorGlow />
           <GlobalMeteors />
@@ -125,7 +158,9 @@ export default function App() {
           </div>
 
           <PortfolioChatbot />
+          <ResumeModal />
         </div>
+        </MotionConfig>
       </ToastProvider>
     </ThemeProvider>
   );

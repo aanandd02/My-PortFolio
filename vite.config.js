@@ -8,7 +8,16 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.png", "apple-touch-icon.png", "masked-icon.svg"],
+      includeAssets: [
+        "favicon.png",
+        "Anand_Shukla_Resume.pdf",
+        "apple-touch-icon.png",
+        "masked-icon.svg",
+      ],
+      workbox: {
+        navigateFallbackDenylist: [/\.pdf$/i, /^\/api\//],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,pdf}"],
+      },
       manifest: {
         name: "Anand Shukla — Data Engineer",
         short_name: "Anand Shukla",

@@ -18,7 +18,12 @@ import {
 } from "lucide-react";
 import { FlipWords } from "@/components/ui/flip-words";
 import { PROFILE } from "@/data/portfolioData";
-import { getPublicResumeUrl, resolvePublicResumeUrl } from "@/lib/resume";
+import {
+  downloadResumePdf,
+  getPublicResumeUrl,
+  openResumeModal,
+  resolvePublicResumeUrl,
+} from "@/lib/resume";
 
 const HeroPipeline3D = lazy(() => import("@/components/three/HeroPipeline3D"));
 
@@ -77,10 +82,22 @@ export default function Hero() {
 
   return (
     <section className="relative min-h-[100dvh] flex flex-col justify-between px-4 sm:px-6 lg:px-8 pt-20 pb-5 w-full overflow-hidden">
-      {/* Ambient Radial Spotlights */}
+      {/* Ambient Radial Spotlights (CSS gradient without expensive Gaussian blur rasterization) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-[460px] h-[460px] rounded-full bg-blue-500/[0.09] dark:bg-cyan-500/12 blur-[120px]" />
-        <div className="absolute bottom-0 right-0 w-[460px] h-[460px] rounded-full bg-emerald-500/[0.08] dark:bg-emerald-500/10 blur-[130px]" />
+        <div
+          className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full opacity-80 dark:opacity-100"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0) 70%)",
+          }}
+        />
+        <div
+          className="absolute bottom-0 right-0 w-[420px] h-[420px] rounded-full opacity-80 dark:opacity-100"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0) 70%)",
+          }}
+        />
       </div>
 
       <div className="container mx-auto max-w-7xl relative z-10 my-auto py-3">
@@ -135,24 +152,27 @@ export default function Hero() {
 
             {/* CTA & Social Action Row */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <motion.a
+              <motion.button
+                type="button"
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={openResumeModal}
                 className="group inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-600 to-emerald-600 dark:from-cyan-400 dark:via-teal-400 dark:to-emerald-400 text-white dark:text-[#04070f] font-bold text-xs sm:text-sm tracking-wide shadow-[0_8px_24px_rgba(37,99,235,0.22)] dark:shadow-[0_8px_24px_rgba(34,211,238,0.25)] transition-shadow"
               >
                 <FileText className="w-4 h-4" />
                 <span>View Resume</span>
                 <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </motion.a>
+              </motion.button>
 
               <motion.a
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 href={resumeUrl}
                 download="Anand_Shukla_Resume.pdf"
+                onClick={(e) => {
+                  e.preventDefault();
+                  downloadResumePdf(resumeUrl);
+                }}
                 title="Download Resume PDF"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-blue-700 dark:text-cyan-200 hover:border-blue-400 dark:hover:border-cyan-400/60 text-xs sm:text-sm font-semibold transition-colors"
               >

@@ -16,7 +16,7 @@ import {
   Clock,
   Sparkles,
 } from "lucide-react";
-import { getPublicResumeUrl, resolvePublicResumeUrl } from "@/lib/resume";
+import { openResumeModal } from "@/lib/resume";
 import { useThemeMode } from "@/context/ThemeContext";
 
 const NAV_LINKS = [
@@ -33,25 +33,12 @@ export default function Header() {
   const [activeLink, setActiveLink] = useState("home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [resumeUrl, setResumeUrl] = useState(() => getPublicResumeUrl());
+  const [isDesktop] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 768px) and (hover: hover)").matches
+      : true
+  );
   const { mode, isDark, cycleMode } = useThemeMode();
-
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
-  useEffect(() => {
-    let active = true;
-    resolvePublicResumeUrl().then((url) => {
-      if (active) setResumeUrl(url);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     const sections = NAV_LINKS.map(({ id }) => document.getElementById(id)).filter(Boolean);
@@ -115,19 +102,16 @@ export default function Header() {
       : `Manual ${mode} mode. Click to switch.`;
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 transition-all duration-300">
-      {/* Top scroll progress bar */}
-      <motion.div
-        style={{ scaleX }}
-        className="h-[2px] w-full origin-left bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 dark:from-cyan-400 dark:via-emerald-400 dark:to-amber-400"
-      />
+    <header className="fixed top-0 left-0 w-full z-50">
+      {/* Top scroll progress bar (desktop only to avoid scroll-linked frame ticks on mobile) */}
+      {isDesktop && <DesktopScrollBar />}
 
       <div className="flex justify-center px-3 md:px-6 pt-3">
         <nav
-          className={`w-full max-w-6xl rounded-2xl lg:rounded-full px-4 py-2 transition-all duration-500 border ${
+          className={`w-full max-w-6xl rounded-2xl lg:rounded-full px-4 py-2 transition-colors duration-200 border ${
             scrolled
-              ? "bg-white/90 dark:bg-[#070d1c]/90 backdrop-blur-2xl border-slate-200/90 dark:border-cyan-400/20 shadow-[0_12px_36px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
-              : "bg-white/75 dark:bg-[#070d1c]/70 backdrop-blur-xl border-slate-200/70 dark:border-slate-800/80 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)]"
+              ? "bg-white/95 dark:bg-[#070d1c]/95 md:bg-white/90 md:dark:bg-[#070d1c]/90 md:backdrop-blur-2xl border-slate-200/90 dark:border-cyan-400/20 shadow-[0_12px_36px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
+              : "bg-white/92 dark:bg-[#070d1c]/92 md:bg-white/75 md:dark:bg-[#070d1c]/70 md:backdrop-blur-xl border-slate-200/70 dark:border-slate-800/80 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)]"
           }`}
         >
           {/* Mobile Bar */}
@@ -251,15 +235,14 @@ export default function Header() {
                 {mode === "auto" && <Clock className="w-3 h-3 text-slate-400" />}
               </button>
 
-              <a
-                href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={openResumeModal}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-cyan-400 dark:to-emerald-400 text-white dark:text-[#04070f] font-bold text-xs tracking-wide hover:brightness-110 transition-all shadow-sm"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Resume</span>
-              </a>
+              </button>
             </div>
           </div>
 
@@ -285,19 +268,37 @@ export default function Header() {
                   <span>{text}</span>
                 </a>
               ))}
-              <a
-                href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  openResumeModal();
+                }}
                 className="col-span-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-cyan-400 dark:to-emerald-400 text-white dark:text-[#04070f] font-bold text-xs"
               >
                 <FileText className="w-4 h-4" />
                 <span>View Resume</span>
-              </a>
+              </button>
             </div>
           </div>
         </nav>
       </div>
     </header>
+  );
+}
+
+function DesktopScrollBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="h-[2px] w-full origin-left bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 dark:from-cyan-400 dark:via-emerald-400 dark:to-amber-400"
+    />
   );
 }
