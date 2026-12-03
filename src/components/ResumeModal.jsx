@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   X,
@@ -15,6 +15,8 @@ import {
   Briefcase,
   GraduationCap,
   FolderGit2,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import {
   PROFILE,
@@ -33,15 +35,17 @@ export default function ResumeModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [resumeUrl, setResumeUrl] = useState(() => getPublicResumeUrl());
   const [pdfBlobUrl, setPdfBlobUrl] = useState("");
+  const [pdfBytes, setPdfBytes] = useState(null);
   const [pdfStatus, setPdfStatus] = useState("idle"); // idle | loading | ready | error
   const [viewMode, setViewMode] = useState("pdf"); // pdf | sheet
+  const [useCanvasPdf, setUseCanvasPdf] = useState(false);
 
   useEffect(() => {
     const handleOpen = () => {
       const mobileOrTouch =
-        window.matchMedia("(max-width: 767px)").matches ||
-        window.matchMedia("(pointer: coarse)").matches;
-      setViewMode(mobileOrTouch ? "sheet" : "pdf");
+        window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+      setUseCanvasPdf(mobileOrTouch);
+      setViewMode("pdf");
       setIsOpen(true);
     };
 
@@ -86,14 +90,18 @@ export default function ResumeModal() {
         if (!res.ok || !contentType.toLowerCase().includes("pdf")) {
           throw new Error("PDF unavailable");
         }
-        const blob = await res.blob();
+        const buffer = await res.arrayBuffer();
         if (cancelled) return;
+        const bytes = new Uint8Array(buffer);
+        const blob = new Blob([bytes], { type: "application/pdf" });
         createdObjectUrl = URL.createObjectURL(blob);
+        setPdfBytes(bytes);
         setPdfBlobUrl(createdObjectUrl);
         setPdfStatus("ready");
       })
       .catch(() => {
         if (!cancelled) {
+          setPdfBytes(null);
           setPdfBlobUrl("");
           setPdfStatus("error");
         }
@@ -213,12 +221,19 @@ export default function ResumeModal() {
                     </div>
                   )}
 
-                  {pdfStatus === "ready" && pdfBlobUrl && (
-                    <iframe
-                      title="Anand Shukla Resume PDF"
-                      src={`${pdfBlobUrl}#view=FitH`}
-                      className="w-full h-full border-0 bg-white"
-                    />
+                  {pdfStatus === "ready" && (
+                    useCanvasPdf && pdfBytes ? (
+                      <PdfCanvasViewer
+                        pdfBytes={pdfBytes}
+                        onFallback={() => setViewMode("sheet")}
+                      />
+                    ) : pdfBlobUrl ? (
+                      <iframe
+                        title="Anand Shukla Resume PDF"
+                        src={`${pdfBlobUrl}#view=FitH`}
+                        className="w-full h-full border-0 bg-white"
+                      />
+                    ) : null
                   )}
 
                   {pdfStatus === "error" && (
@@ -247,13 +262,13 @@ export default function ResumeModal() {
                   )}
 
                   <div className="border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#080f22] px-4 py-2 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span>Phone browsers ya blank frame par &ldquo;Resume View&rdquo; ya &ldquo;Download&rdquo; use karein.</span>
+                    <span>Tappable links ke liye &ldquo;Resume View&rdquo; ya save karne ke liye &ldquo;Download&rdquo; use karein.</span>
                     <button
                       type="button"
                       onClick={() => setViewMode("sheet")}
                       className="font-semibold text-blue-600 dark:text-cyan-300 hover:underline shrink-0"
                     >
-                      Readable View &rarr;
+                      Interactive View &rarr;
                     </button>
                   </div>
                 </div>
@@ -444,5 +459,155 @@ export default function ResumeModal() {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+function PdfCanvasViewer({ pdfBytes, onFallback }) {
+  const containerRef = useRef(null);
+  const pagesHostRef = useRef(null);
+  const [zoom, setZoom] = useState(1);
+  const [renderError, setRenderError] = useState(false);
+  const [rendering, setRendering] = useState(true);
+  const [numPages, setNumPages] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    let pdfDoc = null;
+
+    async function renderPdf() {
+      const container = containerRef.current;
+      const host = pagesHostRef.current;
+      if (!container || !host || !pdfBytes) return;
+
+      setRendering(true);
+      setRenderError(false);
+
+      try {
+        const [pdfjs, workerModule] = await Promise.all([
+          import("pdfjs-dist/build/pdf.mjs"),
+          import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+        ]);
+
+        if (cancelled) return;
+
+        pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
+        const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice(0) });
+        pdfDoc = await loadingTask.promise;
+        if (cancelled) {
+          pdfDoc.destroy();
+          return;
+        }
+
+        setNumPages(pdfDoc.numPages);
+        host.innerHTML = "";
+
+        const availableWidth = Math.max(container.clientWidth - 20, 280);
+        const dpr = Math.min(window.devicePixelRatio || 2, 3);
+
+        for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum += 1) {
+          const page = await pdfDoc.getPage(pageNum);
+          if (cancelled) break;
+
+          const baseViewport = page.getViewport({ scale: 1 });
+          const fitScale = (availableWidth / baseViewport.width) * zoom;
+          const viewport = page.getViewport({ scale: fitScale });
+
+          const wrapper = document.createElement("div");
+          wrapper.className =
+            "mx-auto bg-white shadow-[0_12px_32px_rgba(15,23,42,0.18)] rounded-md overflow-hidden border border-slate-200";
+          wrapper.style.width = `${Math.floor(viewport.width)}px`;
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.floor(viewport.width * dpr);
+          canvas.height = Math.floor(viewport.height * dpr);
+          canvas.style.width = `${Math.floor(viewport.width)}px`;
+          canvas.style.height = `${Math.floor(viewport.height)}px`;
+          canvas.style.display = "block";
+
+          wrapper.appendChild(canvas);
+          host.appendChild(wrapper);
+
+          const ctx = canvas.getContext("2d");
+          if (!ctx) continue;
+
+          await page.render({
+            canvasContext: ctx,
+            viewport,
+            transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
+          }).promise;
+        }
+
+        if (!cancelled) setRendering(false);
+      } catch {
+        if (!cancelled) {
+          setRendering(false);
+          setRenderError(true);
+        }
+      }
+    }
+
+    renderPdf();
+
+    return () => {
+      cancelled = true;
+      if (pdfDoc) {
+        pdfDoc.destroy().catch(() => {});
+      }
+    };
+  }, [pdfBytes, zoom]);
+
+  if (renderError) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <p className="text-xs text-slate-600 dark:text-slate-300">
+          PDF preview load nahi ho paya. Interactive Resume View kholein.
+        </p>
+        <button
+          type="button"
+          onClick={onFallback}
+          className="px-4 py-2 rounded-xl bg-blue-600 dark:bg-cyan-400 text-white dark:text-[#04070f] text-xs font-bold"
+        >
+          Open Resume View
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex-1 min-h-0 flex flex-col bg-slate-200/80 dark:bg-[#050816]">
+      {/* Mobile Zoom Strip */}
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#091124] text-[11px] font-mono text-slate-600 dark:text-slate-300">
+        <span>{numPages ? `Page ${numPages}/${numPages}` : "Rendering PDF..."}</span>
+        <div className="inline-flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+            aria-label="Zoom out PDF"
+            className="p-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <span className="w-11 text-center font-semibold">{Math.round(zoom * 100)}%</span>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))}
+            aria-label="Zoom in PDF"
+            className="p-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Scrollable Paper Sheet Host */}
+      <div ref={containerRef} className="flex-1 min-h-0 overflow-auto p-2.5 sm:p-5">
+        {rendering && (
+          <div className="py-8 text-center font-mono text-xs text-slate-500 dark:text-slate-400">
+            Rendering Anand_Shukla_Resume.pdf...
+          </div>
+        )}
+        <div ref={pagesHostRef} className="space-y-4" />
+      </div>
+    </div>
   );
 }
