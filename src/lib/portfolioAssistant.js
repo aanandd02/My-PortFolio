@@ -8,7 +8,7 @@ import {
 } from "@/data/portfolioData";
 
 const DEFAULT_RESUME_FALLBACK =
-  "You can view Anand Shukla's resume directly at /Anand_Shukla_Resume.pdf.";
+  "Here is **Anand Shukla's** latest Resume (Data Engineer — Python, SQL, AWS, YugabyteDB). You can view or download the PDF directly using the buttons below.";
 
 const OUT_OF_SCOPE_REPLY =
   "I am Anand Shukla's portfolio assistant. I can share any details about Anand — his phone number, email, location, experience, skills, education, all 12 projects, LeetCode Knight (2006) achievements, or resume.";
@@ -48,8 +48,11 @@ STRICT ANSWERING RULES:
 1. Answer the EXACT question asked, directly and accurately, using ONLY the verified facts below.
 2. If the user asks for a specific detail (for example: "anand ka number do", "email", "location", "college", "school", "LeetCode rating", or a specific project), give THAT exact requested information directly first in 1-2 crisp lines without dumping unrelated paragraphs.
 3. If the user asks for full details ("sab batao", "all projects", "full profile", "summary"), provide all relevant verified details clearly using concise bullet points.
-4. Understand English, Hindi, and Hinglish seamlessly (e.g., "anand ka number do", "uske projects batao", "kahan kaam karta hai") and reply in natural, polite English or Hinglish matching the user's style.
-5. Never invent or guess any fact not listed below. If a question is completely unrelated to Anand Shukla (e.g., general trivia, math homework, weather), politely reply: "${OUT_OF_SCOPE_REPLY}"
+4. Understand English, Hindi, and Hinglish seamlessly (e.g., "anand ka number do", "resume lake do mujhe", "uske projects batao", "kahan kaam karta hai") and reply in natural, polite English or Hinglish matching the user's style.
+5. When asked for Resume or CV, provide a crisp 1-2 line response confirming the resume is attached below for preview and PDF download (the UI automatically renders an interactive View & Download Resume card below your reply, so do NOT output raw file paths like "/Anand_Shukla_Resume.pdf").
+6. Never invent, extrapolate, or guess ANY fact, metric, percentage, latency, or company outcome (such as ">30%" or undocumented numbers) not explicitly stated below.
+7. Format responses cleanly using only "**bold**" labels and "- " bullet points (never single "*italic*" asterisks or trailing stray "*").
+8. If a question is completely unrelated to Anand Shukla (e.g., general trivia, math homework, weather), politely reply: "${OUT_OF_SCOPE_REPLY}"
 
 === VERIFIED PROFILE DATA ===
 Name: ${PROFILE.name}
@@ -114,7 +117,52 @@ export function isPortfolioQuestion(question) {
   return !OUT_OF_SCOPE_TOPICS.some((topic) => normalized.includes(topic));
 }
 
-export function getFallbackReply(input, resumeUrl = "") {
+export function detectAssistantActions(question = "", reply = "") {
+  const q = String(question || "").toLowerCase();
+  const r = String(reply || "").toLowerCase();
+  const actions = [];
+
+  if (
+    q.includes("resume") ||
+    q.includes("cv") ||
+    q.includes("biodata") ||
+    r.includes("anand_shukla_resume") ||
+    (r.includes("resume") && (r.includes("download") || r.includes("view") || r.includes("attached")))
+  ) {
+    actions.push("resume");
+  }
+
+  if (
+    q.includes("contact") ||
+    q.includes("number") ||
+    q.includes("phone") ||
+    q.includes("mobile") ||
+    q.includes("call") ||
+    q.includes("email") ||
+    q.includes("mail") ||
+    q.includes("reach") ||
+    q.includes("connect") ||
+    q.includes("linkedin") ||
+    q.includes("github")
+  ) {
+    actions.push("contact");
+  }
+
+  return actions;
+}
+
+export function cleanAssistantReply(reply = "") {
+  return String(reply || "")
+    .replace(/\*\*\/Anand_Shukla_Resume\.pdf\*\*/gi, "")
+    .replace(/\/?Anand_Shukla_Resume\.pdf/gi, "")
+    .replace(/^\s*\*\s*$/gm, "")
+    .replace(/\s+\*\s*$/gm, "")
+    .replace(/:\s*$/gm, ".")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export function getFallbackReply(input) {
   const text = input.toLowerCase();
 
   // Direct single-field queries first (phone / number / email / location / links)
@@ -139,9 +187,10 @@ export function getFallbackReply(input, resumeUrl = "") {
     text.includes("where") ||
     text.includes("kahan") ||
     text.includes("city") ||
+    text.includes("hyderabad") ||
     text.includes("mirzapur")
   ) {
-    return `Anand Shukla is from **${PROFILE.location}**.`;
+    return `Anand Shukla is currently based in **${PROFILE.location}**.`;
   }
 
   if (text.includes("linkedin")) {
@@ -168,10 +217,12 @@ export function getFallbackReply(input, resumeUrl = "") {
     ].join("\n");
   }
 
-  if (text.includes("resume") || text.includes("cv")) {
-    return resumeUrl
-      ? `You can view or download Anand Shukla's resume directly here: ${resumeUrl}`
-      : DEFAULT_RESUME_FALLBACK;
+  if (
+    text.includes("resume") ||
+    text.includes("cv") ||
+    text.includes("biodata")
+  ) {
+    return DEFAULT_RESUME_FALLBACK;
   }
 
   if (text.includes("school") || text.includes("10th") || text.includes("12th") || text.includes("class x") || text.includes("class xii")) {
@@ -316,7 +367,7 @@ export async function fetchPortfolioAssistantReply({ question, history = [], res
     }
     const data = await response.json();
     const text = data?.reply?.trim() || data?.choices?.[0]?.message?.content?.trim();
-    return text || getFallbackReply(question, resumeUrl);
+    return cleanAssistantReply(text || getFallbackReply(question, resumeUrl));
   }
 
   if (!apiKey) {
@@ -349,7 +400,7 @@ export async function fetchPortfolioAssistantReply({ question, history = [], res
 
     const data = await response.json();
     const text = data?.choices?.[0]?.message?.content?.trim();
-    if (text) return text;
+    if (text) return cleanAssistantReply(text);
   }
 
   return getFallbackReply(question, resumeUrl);

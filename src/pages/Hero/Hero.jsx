@@ -1,10 +1,9 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { motion } from "framer-motion";
 import Prism from "prismjs";
 import "prismjs/components/prism-python";
 import {
   FileText,
-  Download,
   Github,
   Linkedin,
   Trophy,
@@ -18,12 +17,7 @@ import {
 } from "lucide-react";
 import { FlipWords } from "@/components/ui/flip-words";
 import { PROFILE } from "@/data/portfolioData";
-import {
-  downloadResumePdf,
-  getPublicResumeUrl,
-  openResumeModal,
-  resolvePublicResumeUrl,
-} from "@/lib/resume";
+import { openResumeModal } from "@/lib/resume";
 
 const HeroPipeline3D = lazy(() => import("@/components/three/HeroPipeline3D"));
 
@@ -55,24 +49,8 @@ const MARQUEE_ITEMS = [
 ];
 
 export default function Hero() {
-  const [resumeUrl, setResumeUrl] = useState(() => getPublicResumeUrl());
-
   useEffect(() => {
     Prism.highlightAll();
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    const syncResumeUrl = async () => {
-      const nextUrl = await resolvePublicResumeUrl();
-      if (active) setResumeUrl(nextUrl);
-    };
-    syncResumeUrl();
-    window.addEventListener("resume-updated", syncResumeUrl);
-    return () => {
-      active = false;
-      window.removeEventListener("resume-updated", syncResumeUrl);
-    };
   }, []);
 
   const scrollToAbout = () => {
@@ -126,7 +104,7 @@ export default function Hero() {
             {/* Hero Heading */}
             <div className="space-y-1.5">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                Mirzapur, India • IIIT Nagpur &apos;26
+                Hyderabad, India • IIIT Nagpur &apos;26
               </p>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-[50px] font-bold tracking-tight leading-[1.06] text-slate-900 dark:text-white">
                 Anand <span className="gradient-text">Shukla</span>
@@ -163,22 +141,6 @@ export default function Hero() {
                 <span>View Resume</span>
                 <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </motion.button>
-
-              <motion.a
-                whileHover={{ y: -2, scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                href={resumeUrl}
-                download="Anand_Shukla_Resume.pdf"
-                onClick={(e) => {
-                  e.preventDefault();
-                  downloadResumePdf(resumeUrl);
-                }}
-                title="Download Resume PDF"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl glass-panel text-blue-700 dark:text-cyan-200 hover:border-blue-400 dark:hover:border-cyan-400/60 text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>PDF</span>
-              </motion.a>
 
               <motion.a
                 whileHover={{ y: -2, scale: 1.02 }}
@@ -251,18 +213,18 @@ export default function Hero() {
               <div className="pointer-events-none absolute top-2.5 left-3 flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#050816]/85 border border-slate-200 dark:border-cyan-400/30 backdrop-blur-md shadow-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-cyan-400 animate-pulse" />
                 <span className="font-mono text-[10px] text-blue-700 dark:text-cyan-200 font-semibold">
-                  3D DATA REACTOR • DRAG TO ORBIT
+                  DATA PIPELINE STUDIO • LIVE 3D ARCHITECTURE
                 </span>
               </div>
 
               <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#050816]/85 border border-emerald-500/30 font-mono text-[10px] text-emerald-700 dark:text-emerald-300 shadow-sm">
                   <CheckCircle2 className="w-3 h-3" />
-                  YugabyteDB • Distributed SQL
+                  Python • SQL • PySpark • ETL
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#050816]/85 border border-blue-500/25 dark:border-cyan-400/30 font-mono text-[10px] text-blue-700 dark:text-cyan-200 shadow-sm">
                   <Workflow className="w-3 h-3" />
-                  S3 • SQS • Lambda
+                  AWS • Distributed DBs • AI
                 </span>
               </div>
             </div>

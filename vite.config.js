@@ -11,10 +11,14 @@ export default defineConfig({
       includeAssets: [
         "favicon.png",
         "Anand_Shukla_Resume.pdf",
+        "Anand_Shukla_Resume_preview.png",
         "apple-touch-icon.png",
         "masked-icon.svg",
       ],
       workbox: {
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallbackDenylist: [/\.pdf$/i, /^\/api\//],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,pdf}"],
       },

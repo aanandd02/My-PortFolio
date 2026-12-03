@@ -81,7 +81,7 @@ export default function About() {
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-cyan-300">
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-2.5 h-2.5" /> Mirzapur, IN
+                      <MapPin className="w-2.5 h-2.5" /> Hyderabad, IN
                     </span>
                     <span>•</span>
                     <span className="inline-flex items-center gap-1">

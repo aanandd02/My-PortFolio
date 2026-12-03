@@ -31,9 +31,9 @@ class ShowcaseErrorBoundary extends Component {
 const NODE_DEFS = [
   {
     id: "s3",
-    pos: [-3.5, 0.15, 0],
+    pos: [-3.3, -0.05, 0],
     darkColor: "#fbbf24",
-    lightColor: "#f59e0b",
+    lightColor: "#d97706",
     kind: "s3",
     label: "S3 Ingest",
     role: "Partitioned Parquet & Document Landing Zone",
@@ -41,9 +41,9 @@ const NODE_DEFS = [
   },
   {
     id: "sqs",
-    pos: [-1.75, -0.25, 0.35],
+    pos: [-1.65, -0.05, 0],
     darkColor: "#38bdf8",
-    lightColor: "#3b82f6",
+    lightColor: "#2563eb",
     kind: "sqs",
     label: "SQS Queue",
     role: "Decoupled Event Buffering & DLQ Isolation",
@@ -51,9 +51,9 @@ const NODE_DEFS = [
   },
   {
     id: "lambda",
-    pos: [0, 0.25, -0.2],
+    pos: [0, -0.02, 0],
     darkColor: "#22d3ee",
-    lightColor: "#06b6d4",
+    lightColor: "#0891b2",
     kind: "lambda",
     label: "Lambda / FastAPI",
     role: "Serverless Python ETL, OCR & Vision LLM Compute",
@@ -61,9 +61,9 @@ const NODE_DEFS = [
   },
   {
     id: "yugabyte",
-    pos: [1.75, -0.2, 0.35],
+    pos: [1.65, -0.05, 0],
     darkColor: "#34d399",
-    lightColor: "#10b981",
+    lightColor: "#059669",
     kind: "yugabyte",
     label: "YugabyteDB",
     role: "3-Node Distributed SQL Cluster & Raft Replication",
@@ -71,9 +71,9 @@ const NODE_DEFS = [
   },
   {
     id: "qdrant",
-    pos: [3.5, 0.15, 0],
+    pos: [3.3, -0.05, 0],
     darkColor: "#a78bfa",
-    lightColor: "#8b5cf6",
+    lightColor: "#7c3aed",
     kind: "qdrant",
     label: "Qdrant AI",
     role: "Hybrid Vector Retrieval & AST Code Embeddings",
@@ -81,77 +81,151 @@ const NODE_DEFS = [
   },
 ];
 
-function IsometricClusterNode({ node, idx, isDark, isSelected, isHovered, onHover, onSelect }) {
+function useComputeMiniScreenTexture() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 320;
+    canvas.height = 240;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.fillStyle = "#060e20";
+    ctx.fillRect(0, 0, 320, 240);
+    ctx.fillStyle = "#0e1d3b";
+    ctx.fillRect(0, 0, 320, 36);
+
+    ["#fb7185", "#fbbf24", "#34d399"].forEach((c, i) => {
+      ctx.beginPath();
+      ctx.arc(20 + i * 16, 18, 5, 0, Math.PI * 2);
+      ctx.fillStyle = c;
+      ctx.fill();
+    });
+
+    ctx.font = "700 15px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillText("compute.py", 78, 23);
+
+    const lines = [
+      { t: "async def run_etl():", c: "#38bdf8" },
+      { t: "  df = read_s3()", c: "#e2e8f0" },
+      { t: "  dq_check(df)", c: "#fbbf24" },
+      { t: "  upsert(yugabyte)", c: "#34d399" },
+      { t: "[200 OK] SYNCED", c: "#34d399" },
+    ];
+    ctx.font = "600 17px ui-monospace, SFMono-Regular, Menlo, monospace";
+    lines.forEach((l, i) => {
+      ctx.fillStyle = l.c;
+      ctx.fillText(l.t, 18, 74 + i * 32);
+    });
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+
+  useEffect(() => () => texture?.dispose(), [texture]);
+  return texture;
+}
+
+function ArchitectureNode({ node, idx, isDark, isSelected, isHovered, onHover, onSelect, computeTex }) {
   const groupRef = useRef(null);
-  const ringRef = useRef(null);
-  const color = isDark ? node.darkColor : node.lightColor;
+  const scaleVecRef = useRef(new THREE.Vector3(1, 1, 1));
+  const coreRef = useRef(null);
+  const accent = isDark ? node.darkColor : node.lightColor;
   const active = isSelected || isHovered;
+  const chassis = isDark ? "#1e293b" : "#cbd5e1";
 
   useFrame((_, delta) => {
     if (groupRef.current) {
-      const targetScale = active ? 1.24 : 1.0;
-      groupRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.12);
+      const s = active ? 1.16 : 1.0;
+      scaleVecRef.current.set(s, s, s);
+      groupRef.current.scale.lerp(scaleVecRef.current, 0.14);
+      const targetY = active ? node.pos[1] + 0.12 : node.pos[1];
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, targetY, 0.14);
     }
-    if (ringRef.current) {
-      ringRef.current.rotation.z += delta * (active ? 1.4 : 0.45);
+    if (coreRef.current) {
+      coreRef.current.rotation.y += delta * (active ? 1.3 : 0.45);
     }
   });
 
   return (
-    <Float speed={1.7 + idx * 0.15} floatIntensity={0.28} rotationIntensity={0.22}>
-      <group
-        ref={groupRef}
-        position={node.pos}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          onHover(idx);
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          onHover(null);
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(idx);
-        }}
-      >
-        {/* Isometric Diorama Geometry per Cloud/DB Service */}
+    <group
+      ref={groupRef}
+      position={node.pos}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        onHover(idx);
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation();
+        onHover(null);
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(idx);
+      }}
+    >
+      {/* Sleek Circular Station Pad mounted on Bus */}
+      <mesh position={[0, -0.44, 0]}>
+        <cylinderGeometry args={[0.52, 0.56, 0.06, 28]} />
+        <meshPhysicalMaterial
+          color={chassis}
+          metalness={0.78}
+          roughness={0.22}
+          clearcoat={0.8}
+        />
+      </mesh>
+      <mesh position={[0, -0.405, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.5, active ? 0.024 : 0.014, 8, 36]} />
+        <meshStandardMaterial
+          color={accent}
+          emissive={accent}
+          emissiveIntensity={active ? 1.8 : 0.65}
+        />
+      </mesh>
+
+      {/* Station Hardware Model */}
+      <Float speed={1.2 + idx * 0.1} floatIntensity={active ? 0.12 : 0.05} rotationIntensity={0.04}>
         {node.kind === "s3" && (
-          <group>
-            <mesh>
-              <cylinderGeometry args={[0.38, 0.32, 0.68, 24]} />
-              <meshPhysicalMaterial
-                color={color}
-                emissive={color}
-                emissiveIntensity={active ? 0.5 : 0.18}
-                roughness={0.18}
-                metalness={0.78}
-                clearcoat={1}
-              />
-            </mesh>
-            <mesh position={[0, 0.36, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.38, 0.04, 12, 32]} />
-              <meshStandardMaterial color="#ffffff" emissive={color} emissiveIntensity={0.6} />
-            </mesh>
+          <group position={[0, 0.02, 0]}>
+            <RoundedBox args={[0.66, 0.68, 0.54]} radius={0.05} smoothness={3}>
+              <meshPhysicalMaterial color={chassis} metalness={0.78} roughness={0.22} clearcoat={1} />
+            </RoundedBox>
+            {[-0.17, 0.04, 0.25].map((yOff, bIdx) => (
+              <RoundedBox
+                key={bIdx}
+                args={[0.52, 0.12, 0.04]}
+                radius={0.015}
+                position={[0, yOff, 0.265]}
+              >
+                <meshStandardMaterial
+                  color="#0f172a"
+                  emissive={accent}
+                  emissiveIntensity={active ? 0.8 : 0.35}
+                />
+              </RoundedBox>
+            ))}
           </group>
         )}
 
         {node.kind === "sqs" && (
-          <group>
-            {[-0.22, 0, 0.22].map((yOff, bIdx) => (
+          <group position={[0, 0.02, 0]}>
+            <RoundedBox args={[0.7, 0.64, 0.48]} radius={0.05} smoothness={3}>
+              <meshPhysicalMaterial color={chassis} metalness={0.76} roughness={0.22} clearcoat={1} />
+            </RoundedBox>
+            {[-0.16, 0.02, 0.2].map((yOff, bIdx) => (
               <RoundedBox
                 key={bIdx}
-                args={[0.56, 0.16, 0.46]}
-                radius={0.04}
-                position={[bIdx * 0.06 - 0.06, yOff, 0]}
+                args={[0.52, 0.11, 0.52]}
+                radius={0.025}
+                position={[0, yOff, 0]}
               >
-                <meshPhysicalMaterial
-                  color={color}
-                  emissive={color}
-                  emissiveIntensity={active ? 0.5 : 0.18}
-                  roughness={0.15}
-                  metalness={0.75}
-                  clearcoat={1}
+                <meshStandardMaterial
+                  color={accent}
+                  emissive={accent}
+                  emissiveIntensity={active ? 1.0 : 0.45}
+                  metalness={0.6}
+                  roughness={0.25}
                 />
               </RoundedBox>
             ))}
@@ -159,140 +233,181 @@ function IsometricClusterNode({ node, idx, isDark, isSelected, isHovered, onHove
         )}
 
         {node.kind === "lambda" && (
-          <mesh>
-            <octahedronGeometry args={[0.5, 0]} />
-            <meshPhysicalMaterial
-              color={color}
-              emissive={color}
-              emissiveIntensity={active ? 0.55 : 0.2}
-              roughness={0.12}
-              metalness={0.8}
-              clearcoat={1}
-            />
-          </mesh>
+          <group position={[0, 0.06, 0]}>
+            <RoundedBox args={[0.88, 0.66, 0.08]} radius={0.04} smoothness={3}>
+              <meshPhysicalMaterial color={chassis} metalness={0.82} roughness={0.2} clearcoat={1} />
+            </RoundedBox>
+            <RoundedBox args={[0.91, 0.69, 0.03]} radius={0.04} position={[0, 0, -0.02]}>
+              <meshStandardMaterial
+                color={accent}
+                emissive={accent}
+                emissiveIntensity={active ? 1.1 : 0.5}
+              />
+            </RoundedBox>
+            {computeTex && (
+              <mesh position={[0, 0, 0.043]}>
+                <planeGeometry args={[0.78, 0.56]} />
+                <meshBasicMaterial map={computeTex} />
+              </mesh>
+            )}
+            <RoundedBox args={[0.12, 0.22, 0.07]} radius={0.02} position={[0, -0.38, -0.01]}>
+              <meshPhysicalMaterial color={chassis} metalness={0.8} roughness={0.25} />
+            </RoundedBox>
+          </group>
         )}
 
         {node.kind === "yugabyte" && (
-          <group>
-            {/* 3-Node Distributed SQL Replication Ring */}
+          <group position={[0, -0.02, 0]}>
             {[0, 1, 2].map((nIdx) => {
-              const a = (nIdx / 3) * Math.PI * 2;
+              const a = (nIdx / 3) * Math.PI * 2 - Math.PI / 2;
+              const px = Math.cos(a) * 0.27;
+              const pz = Math.sin(a) * 0.27;
               return (
-                <mesh key={nIdx} position={[Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3]}>
-                  <cylinderGeometry args={[0.14, 0.14, 0.44, 16]} />
-                  <meshPhysicalMaterial
-                    color={color}
-                    emissive={color}
-                    emissiveIntensity={active ? 0.65 : 0.25}
-                    roughness={0.15}
-                    metalness={0.8}
-                    clearcoat={1}
-                  />
-                </mesh>
+                <group key={nIdx} position={[px, 0, pz]}>
+                  <mesh>
+                    <cylinderGeometry args={[0.14, 0.14, 0.54, 20]} />
+                    <meshPhysicalMaterial
+                      color={chassis}
+                      metalness={0.78}
+                      roughness={0.2}
+                      clearcoat={1}
+                    />
+                  </mesh>
+                  <mesh position={[0, 0.275, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <torusGeometry args={[0.12, 0.018, 8, 24]} />
+                    <meshStandardMaterial
+                      color={accent}
+                      emissive={accent}
+                      emissiveIntensity={active ? 1.8 : 0.9}
+                    />
+                  </mesh>
+                </group>
               );
             })}
             <Line
               points={[
-                [0.3, 0, 0],
-                [-0.15, 0, 0.26],
-                [-0.15, 0, -0.26],
-                [0.3, 0, 0],
+                [0, 0.14, -0.27],
+                [0.234, 0.14, 0.135],
+                [-0.234, 0.14, 0.135],
+                [0, 0.14, -0.27],
               ]}
-              color="#ffffff"
-              lineWidth={1.6}
+              color={accent}
+              lineWidth={2}
             />
           </group>
         )}
 
         {node.kind === "qdrant" && (
-          <group>
-            <mesh>
-              <dodecahedronGeometry args={[0.42, 0]} />
+          <group position={[0, 0.04, 0]}>
+            <RoundedBox args={[0.62, 0.62, 0.62]} radius={0.07} smoothness={3}>
               <meshPhysicalMaterial
-                color={color}
-                emissive={color}
-                emissiveIntensity={active ? 0.55 : 0.22}
+                color={isDark ? "#0f172a" : "#e2e8f0"}
+                metalness={0.25}
                 roughness={0.12}
-                metalness={0.8}
+                transparent
+                opacity={0.45}
                 clearcoat={1}
               />
-            </mesh>
-            <mesh>
-              <icosahedronGeometry args={[0.58, 0]} />
-              <meshStandardMaterial color={color} wireframe transparent opacity={0.35} />
+            </RoundedBox>
+            <mesh ref={coreRef}>
+              <octahedronGeometry args={[0.25, 0]} />
+              <meshStandardMaterial
+                color={accent}
+                emissive={accent}
+                emissiveIntensity={active ? 1.8 : 1.0}
+              />
             </mesh>
           </group>
         )}
-
-        {/* Base Selection Halo */}
-        <mesh ref={ringRef} rotation={[Math.PI / 2.25, idx * 0.35, 0]}>
-          <torusGeometry args={[0.68, active ? 0.028 : 0.015, 12, 48]} />
-          <meshStandardMaterial
-            color={color}
-            emissive={color}
-            emissiveIntensity={active ? 1.8 : isDark ? 0.9 : 0.4}
-          />
-        </mesh>
-      </group>
-    </Float>
+      </Float>
+    </group>
   );
 }
 
 function PipelineCluster({ isDark, isMobile, selectedIdx, hoveredIdx, onHover, onSelect }) {
-  const packet1Ref = useRef(null);
-  const packet2Ref = useRef(null);
-  const packet3Ref = useRef(null);
-  const curve = useMemo(
-    () => new THREE.CatmullRomCurve3(NODE_DEFS.map((n) => new THREE.Vector3(...n.pos))),
+  const computeTex = useComputeMiniScreenTexture();
+  const packetsRef = useRef([]);
+
+  const { busCurve, busTubeGeo } = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-3.3, -0.45, 0.36),
+      new THREE.Vector3(-1.65, -0.45, 0.36),
+      new THREE.Vector3(0, -0.45, 0.36),
+      new THREE.Vector3(1.65, -0.45, 0.36),
+      new THREE.Vector3(3.3, -0.45, 0.36),
+    ]);
+    return {
+      busCurve: curve,
+      busTubeGeo: new THREE.TubeGeometry(curve, 48, 0.018, 8, false),
+    };
+  }, []);
+
+  useEffect(() => () => busTubeGeo.dispose(), [busTubeGeo]);
+
+  const packetConfigs = useMemo(
+    () => [
+      { offset: 0, speed: 0.24, color: "#fbbf24" },
+      { offset: 0.25, speed: 0.24, color: "#38bdf8" },
+      { offset: 0.5, speed: 0.24, color: "#34d399" },
+      { offset: 0.75, speed: 0.24, color: "#a78bfa" },
+    ],
     []
   );
-  const curvePoints = useMemo(() => curve.getPoints(90), [curve]);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    if (packet1Ref.current) packet1Ref.current.position.copy(curve.getPointAt((t * 0.22) % 1));
-    if (packet2Ref.current) packet2Ref.current.position.copy(curve.getPointAt((t * 0.22 + 0.33) % 1));
-    if (packet3Ref.current) packet3Ref.current.position.copy(curve.getPointAt((t * 0.22 + 0.66) % 1));
+    packetConfigs.forEach((cfg, idx) => {
+      const mesh = packetsRef.current[idx];
+      if (!mesh) return;
+      const u = (t * cfg.speed + cfg.offset) % 1;
+      mesh.position.copy(busCurve.getPointAt(u));
+    });
   });
+
+  const deckColor = isDark ? "#0b1428" : "#dce5f2";
+  const accentBlue = isDark ? "#38bdf8" : "#2563eb";
 
   return (
     <group>
-      <Line
-        points={curvePoints}
-        color={isDark ? "#38bdf8" : "#2563eb"}
-        lineWidth={2.2}
-        transparent
-        opacity={isDark ? 0.72 : 0.62}
-      />
+      {/* Sleek Studio Cloud Bus Platform */}
+      <RoundedBox args={[8.4, 0.07, 1.56]} radius={0.03} smoothness={3} position={[0, -0.56, 0.05]}>
+        <meshPhysicalMaterial
+          color={deckColor}
+          metalness={isDark ? 0.65 : 0.42}
+          roughness={0.22}
+          clearcoat={1}
+        />
+      </RoundedBox>
+      <RoundedBox args={[8.1, 0.016, 0.02]} radius={0.006} position={[0, -0.56, 0.83]}>
+        <meshStandardMaterial color={accentBlue} emissive={accentBlue} emissiveIntensity={0.95} />
+      </RoundedBox>
 
-      {/* Streaming 3D Data Packet Cubes */}
-      <mesh ref={packet1Ref} rotation={[0.5, 0.5, 0]}>
-        <boxGeometry args={[0.16, 0.16, 0.16]} />
+      {/* Clean Optical Fiber Data Rail */}
+      <mesh geometry={busTubeGeo}>
         <meshStandardMaterial
-          color={isDark ? "#34d399" : "#059669"}
-          emissive={isDark ? "#34d399" : "#10b981"}
-          emissiveIntensity={isDark ? 2.2 : 1.0}
+          color={accentBlue}
+          emissive={accentBlue}
+          emissiveIntensity={0.7}
+          transparent
+          opacity={0.75}
         />
       </mesh>
-      <mesh ref={packet2Ref} rotation={[0.3, 0.8, 0]}>
-        <boxGeometry args={[0.15, 0.15, 0.15]} />
-        <meshStandardMaterial
-          color={isDark ? "#fbbf24" : "#f59e0b"}
-          emissive={isDark ? "#fbbf24" : "#f59e0b"}
-          emissiveIntensity={isDark ? 2.2 : 1.0}
-        />
-      </mesh>
-      <mesh ref={packet3Ref}>
-        <octahedronGeometry args={[0.11, 0]} />
-        <meshStandardMaterial
-          color={isDark ? "#38bdf8" : "#2563eb"}
-          emissive={isDark ? "#38bdf8" : "#2563eb"}
-          emissiveIntensity={isDark ? 2.2 : 1.0}
-        />
-      </mesh>
+
+      {/* Streaming Data Pulses */}
+      {packetConfigs.slice(0, isMobile ? 2 : 4).map((cfg, idx) => (
+        <mesh
+          key={idx}
+          ref={(el) => {
+            packetsRef.current[idx] = el;
+          }}
+        >
+          <sphereGeometry args={[0.055, 10, 10]} />
+          <meshStandardMaterial color={cfg.color} emissive={cfg.color} emissiveIntensity={1.6} />
+        </mesh>
+      ))}
 
       {NODE_DEFS.map((node, idx) => (
-        <IsometricClusterNode
+        <ArchitectureNode
           key={node.id}
           node={node}
           idx={idx}
@@ -301,17 +416,18 @@ function PipelineCluster({ isDark, isMobile, selectedIdx, hoveredIdx, onHover, o
           isHovered={hoveredIdx === idx}
           onHover={onHover}
           onSelect={onSelect}
+          computeTex={computeTex}
         />
       ))}
 
       {!isMobile && (
         <Sparkles
-          count={45}
-          scale={[8.6, 2.4, 3]}
-          size={1.7}
-          speed={0.3}
-          opacity={isDark ? 0.65 : 0.4}
-          color={isDark ? "#38bdf8" : "#2563eb"}
+          count={20}
+          scale={[8.4, 1.8, 2.2]}
+          size={1.4}
+          speed={0.25}
+          opacity={isDark ? 0.5 : 0.25}
+          color={accentBlue}
         />
       )}
     </group>
@@ -387,7 +503,7 @@ export default function Pipeline3DShowcase() {
     <ShowcaseErrorBoundary fallback={null}>
       <div ref={containerRef} className="relative rounded-2xl overflow-hidden glass-panel mb-6">
         <div
-          className={`relative h-[180px] sm:h-[210px] w-full ${
+          className={`relative h-[185px] sm:h-[215px] w-full ${
             isMobile
               ? "pointer-events-none touch-pan-y"
               : hoveredIdx !== null
@@ -398,21 +514,21 @@ export default function Pipeline3DShowcase() {
           <Canvas
             frameloop={inView && !(isMobile && isScrolling) ? "always" : "never"}
             dpr={isMobile ? 1 : [1, 1.5]}
-            camera={{ position: [0, 1.1, 6.7], fov: 38 }}
+            camera={{ position: [0, 1.05, 6.45], fov: 36 }}
             gl={{ antialias: !isMobile, alpha: true, powerPreference: "high-performance" }}
           >
-            <ambientLight intensity={isDark ? 0.55 : 0.85} />
-            <directionalLight position={[3, 6, 5]} intensity={2.5} color="#ffffff" />
+            <ambientLight intensity={isDark ? 0.65 : 1.05} />
+            <directionalLight position={[4, 7, 5]} intensity={isDark ? 2.1 : 2.3} color="#ffffff" />
             <Suspense fallback={null}>
               {isMobile ? (
                 <hemisphereLight
-                  args={[isDark ? "#38bdf8" : "#93c5fd", isDark ? "#0f172a" : "#e2e8f0", 1.1]}
+                  args={[isDark ? "#38bdf8" : "#dbeafe", isDark ? "#0f172a" : "#e2e8f0", 1.15]}
                 />
               ) : (
-                <Environment resolution={128} frames={1}>
-                  <Lightformer form="ring" intensity={3.6} color="#ffffff" scale={10} position={[0, 5, 5]} />
-                  <Lightformer form="rect" intensity={2.6} color="#38bdf8" scale={[10, 4, 1]} position={[-6, 2, 4]} />
-                  <Lightformer form="rect" intensity={2.6} color="#34d399" scale={[10, 4, 1]} position={[6, -2, 4]} />
+                <Environment resolution={64} frames={1}>
+                  <Lightformer form="ring" intensity={3.2} color="#ffffff" scale={10} position={[0, 5, 5]} />
+                  <Lightformer form="rect" intensity={2.2} color="#38bdf8" scale={[10, 4, 1]} position={[-6, 2, 4]} />
+                  <Lightformer form="rect" intensity={2.2} color="#34d399" scale={[10, 4, 1]} position={[6, -2, 4]} />
                 </Environment>
               )}
               <PipelineCluster
@@ -429,8 +545,10 @@ export default function Pipeline3DShowcase() {
                   enablePan={false}
                   enableDamping
                   dampingFactor={0.06}
+                  minAzimuthAngle={-Math.PI / 6}
+                  maxAzimuthAngle={Math.PI / 6}
                   minPolarAngle={Math.PI / 3.4}
-                  maxPolarAngle={Math.PI / 1.7}
+                  maxPolarAngle={Math.PI / 1.75}
                 />
               )}
             </Suspense>
@@ -443,7 +561,7 @@ export default function Pipeline3DShowcase() {
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#050816]/85 border border-emerald-500/25 font-mono text-[10px] text-emerald-700 dark:text-emerald-300 shadow-sm font-semibold">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              ISOMETRIC STREAMING
+              LIVE PIPELINE BUS
             </span>
           </div>
         </div>

@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
-import Lenis from "lenis";
 import "./assets/css/index.css";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
@@ -60,35 +59,14 @@ export default function App() {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches || isMobileOrTouch) return undefined;
-
-    const lenis = new Lenis({
-      duration: 1.0,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-    });
-
-    let rafId = 0;
-    function raf(time) {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
-    }
-    rafId = window.requestAnimationFrame(raf);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, [isMobileOrTouch]);
+  }, []);
 
   return (
     <ThemeProvider>
       <ToastProvider>
         <BootIntro />
         <MotionConfig reducedMotion={isMobileOrTouch ? "always" : "never"}>
-          <div className="min-h-screen text-slate-900 dark:text-slate-100 relative transition-colors duration-300">
+          <div className="min-h-screen overflow-x-clip text-slate-900 dark:text-slate-100 relative transition-colors duration-300">
             {/* Subtle architectural grid, ambient 3D particles & interactive cursor glow */}
             <div className="absolute md:fixed inset-0 pointer-events-none z-0 vip-grid-bg opacity-70" />
           <AmbientCanvas />
