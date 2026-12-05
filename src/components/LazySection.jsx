@@ -4,6 +4,7 @@ export default function LazySection({
   children,
   minHeight = "80vh",
   rootMargin = "300px 0px",
+  className = "",
 }) {
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -27,7 +28,7 @@ export default function LazySection({
   }, [rootMargin]);
 
   return (
-    <div ref={sectionRef} style={{ minHeight }}>
+    <div ref={sectionRef} style={{ minHeight }} className={className}>
       {isVisible ? children : null}
     </div>
   );

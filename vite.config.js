@@ -9,6 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: [
+        "favicon.svg",
         "favicon.png",
         "Anand_Shukla_Resume.pdf",
         "Anand_Shukla_Resume_preview.png",
